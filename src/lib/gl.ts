@@ -13,10 +13,10 @@ export interface Program {
   u: Record<string, WebGLUniformLocation | null>;
 }
 
-export function createProgram(gl: WebGL2RenderingContext, frag: string): Program {
+export function createProgram(gl: WebGL2RenderingContext, frag: string, vert = FULLSCREEN_VERT): Program {
   const handle = gl.createProgram()!;
   const shaders = [
-    [gl.VERTEX_SHADER, FULLSCREEN_VERT],
+    [gl.VERTEX_SHADER, vert],
     [gl.FRAGMENT_SHADER, frag],
   ] as const;
   const compiled = shaders.map(([type, src]) => {

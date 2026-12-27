@@ -1,9 +1,9 @@
-import { WaterPortrait } from "./WaterPortrait";
+import { InkBust } from "./InkBust";
 
 export function About() {
   return (
     <section id="about" className="about" aria-labelledby="about-title">
-      <WaterPortrait />
+      <InkBust />
       <div className="about-body">
         <h2 id="about-title" className="about-lede" data-reveal>
           I turn curiosity into code, and ideas into things that <em>work.</em>
@@ -18,7 +18,8 @@ export function About() {
           <div data-reveal>
             <h3>What I build</h3>
             <p>
-              Whole apps, from the button you press to the brain behind it. I have loved building with AI from the start: tools that read X-rays, trace oil spills, and show you how they got there.
+              Whole apps, from the button you press to the brain behind it. I have loved building with AI from the start,
+              and I still grin when something I made answers back. If it can think, play or surprise you, I want in.
             </p>
           </div>
           <div data-reveal>

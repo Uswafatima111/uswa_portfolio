@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { InkLink } from "@/components/transitions/InkLink";
+import { profile } from "@/data/social";
 import { TabWater } from "./TabWater";
 
 const LINKS = [
@@ -56,13 +57,31 @@ export function Navigation() {
       </li>
     ));
 
+  const social = (
+    <ul className="masthead-social">
+      <li>
+        <a href={profile.linkedin} target="_blank" rel="noreferrer">
+          LinkedIn
+        </a>
+      </li>
+      <li>
+        <a href={profile.github} target="_blank" rel="noreferrer">
+          GitHub
+        </a>
+      </li>
+    </ul>
+  );
+
   return (
     <>
       <header className="masthead chrome" data-away={away || undefined}>
         <nav aria-label="Main" className="masthead-links">
           <TabWater list={tabs} current={current} />
-          <ul ref={tabs}>{links()}</ul>
+          <ul ref={tabs} className="masthead-tabs">
+            {links()}
+          </ul>
         </nav>
+        {social}
         <button
           type="button"
           className="masthead-menu"

@@ -11,17 +11,17 @@ import { preludeGate } from "@/lib/prelude";
 import { bodoni, instrument } from "./fonts";
 import "./globals.css";
 
-const title = "Uswa Fatima, Full-Stack Developer & Applied AI Engineer";
+const title = "Uswa Fatima-Portfolio";
 const description =
-  "Portfolio of Uswa Fatima. Full-stack applications and applied AI, including PulmoLens, MARIS and AMMA, presented in living ink.";
+  "Portfolio of Uswa Fatima, full-stack developer and applied AI engineer. Full-stack applications and applied AI, including PulmoLens, MARIS and AMMA, presented in living ink.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: { default: title, template: "%s | Uswa Fatima" },
+  title: { default: title, template: "%s | Uswa Fatima-Portfolio" },
   description,
   authors: [{ name: "Uswa Fatima", url: "https://github.com/Uswafatima111" }],
   alternates: { canonical: "/" },
-  openGraph: { type: "website", siteName: "Uswa Fatima", title, description, url: "/", images: [{ url: "/og.png", width: 1200, height: 630, alt: "Uswa Fatima, UF" }] },
+  openGraph: { type: "website", siteName: title, title, description, url: "/", images: [{ url: "/og.png", width: 1200, height: 630, alt: "Uswa Fatima, UF" }] },
   twitter: { card: "summary_large_image", title, description, images: ["/og.png"] },
 };
 

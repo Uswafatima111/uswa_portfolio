@@ -1,17 +1,20 @@
 # Uswa Fatima, portfolio
 
-An immersive portfolio in black ink on ivory. Only the project covers and cards carry colour, as a neon line around the edge. Black ink follows the visitor's hand through the page, and type turns white exactly where the ink covers it.
+An immersive, strictly monochrome portfolio in black ink on ivory. Black ink follows the visitor's hand through the page, and type turns white exactly where the ink covers it.
 
 **USWA FATIMA** (UF), Full-Stack Developer & Applied AI Engineer
 
 ## What is inside
 
-- **Ink prelude.** A water droplet becomes a black liquid orb, UF rises through it, and the ink takes the screen and drains to reveal the site. It lasts about six seconds, can be skipped, and plays once per session.
+- **Ink prelude.** A water droplet becomes a black liquid orb, UF rises through it, and the ink takes the screen and drains to reveal the site. It lasts about two seconds, can be skipped, and plays once per session.
+- **Puzzle name.** USWA FATIMA arrives as scattered jigsaw pieces that turn and lock together.
+- **Living silhouette.** The portrait flows in as ink, swells into a 3D figure and keeps swaying gently.
 - **Living ink.** A real-time GPU fluid simulation driven by mouse or touch.
 - **Text inversion.** The ink is the mask, so inversion follows its exact edge.
 - **Selected Works.** A 3D shelf of books you can drag, step through and open.
 - **The Playground.** Smaller projects as blocks you can throw and turn over.
 - **Case studies.** One page per project, with an interactive map from technology to architecture.
+- **Experience and research.** A river of ink you sail down in a paper boat; each stop comes ashore as you reach it.
 - **Skills.** Choose a skill to see which projects use it. No invented percentages.
 - **Fallbacks.** The content works without WebGL, without JavaScript, and with reduced motion.
 

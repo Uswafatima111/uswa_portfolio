@@ -111,39 +111,47 @@ export function SelectedWorks() {
         Selected <em>Works</em>
       </h2>
 
-      <div
-        ref={stage}
-        className="works-stage"
-        data-ready={ready || undefined}
-        data-cursor={mode === "3d" ? "Drag" : undefined}
-        onPointerDown={onDown}
-        onPointerMove={onMove}
-        onPointerUp={onUp}
-        onPointerCancel={onUp}
-        onPointerLeave={(e) => e.buttons > 0 && onUp()}
-      >
-        {mode === "3d" && (
-          <BookStage
-            projects={projects}
-            position={position}
-            drag={drag}
-            opening={opening}
-            running={running}
-            onSelect={select}
-            onReady={() => setReady(true)}
-          />
-        )}
-        {mode === "flat" && (
-          <ul className="works-flat">
-            {projects.map((p, i) => (
-              <li key={p.slug} data-active={i === active || undefined}>
-                <InkLink href={`/projects/${p.slug}/`} aria-label={`Open ${p.title}`}>
-                  <CoverArt slug={p.slug} title={p.title} width={600} height={828} />
-                </InkLink>
-              </li>
-            ))}
-          </ul>
-        )}
+      <div className="works-shelf">
+        <button type="button" onClick={() => step(-1)} aria-label="Previous project" className="arrow arrow-prev">
+          <Arrow flip />
+        </button>
+        <div
+          ref={stage}
+          className="works-stage"
+          data-ready={ready || undefined}
+          data-cursor={mode === "3d" ? "Drag" : undefined}
+          onPointerDown={onDown}
+          onPointerMove={onMove}
+          onPointerUp={onUp}
+          onPointerCancel={onUp}
+          onPointerLeave={(e) => e.buttons > 0 && onUp()}
+        >
+          {mode === "3d" && (
+            <BookStage
+              projects={projects}
+              position={position}
+              drag={drag}
+              opening={opening}
+              running={running}
+              onSelect={select}
+              onReady={() => setReady(true)}
+            />
+          )}
+          {mode === "flat" && (
+            <ul className="works-flat">
+              {projects.map((p, i) => (
+                <li key={p.slug} data-active={i === active || undefined}>
+                  <InkLink href={`/projects/${p.slug}/`} aria-label={`Open ${p.title}`}>
+                    <CoverArt slug={p.slug} title={p.title} width={600} height={828} />
+                  </InkLink>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+        <button type="button" onClick={() => step(1)} aria-label="Next project" className="arrow arrow-next">
+          <Arrow />
+        </button>
       </div>
 
       <div className="works-panel" data-open={opening !== null || undefined}>
@@ -157,12 +165,6 @@ export function SelectedWorks() {
           )}
         </div>
         <div className="works-controls">
-          <button type="button" onClick={() => step(-1)} aria-label="Previous project" className="arrow">
-            <Arrow flip />
-          </button>
-          <button type="button" onClick={() => step(1)} aria-label="Next project" className="arrow">
-            <Arrow />
-          </button>
           <button type="button" className="button" onClick={() => open(active)}>
             Open {project.title}
           </button>
@@ -174,7 +176,7 @@ export function SelectedWorks() {
 
 function Arrow({ flip }: { flip?: boolean }) {
   return (
-    <svg viewBox="0 0 48 16" width="48" height="16" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden="true" style={flip ? { transform: "scaleX(-1)" } : undefined}>
+    <svg viewBox="0 0 48 16" width="48" height="16" fill="none" stroke="currentColor" strokeWidth="4" aria-hidden="true" style={flip ? { transform: "scaleX(-1)" } : undefined}>
       <path d="M0 8h46M39 1.5 46.5 8 39 14.5" />
     </svg>
   );

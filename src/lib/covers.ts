@@ -198,15 +198,17 @@ const ART: Record<ProjectSlug, { draw: typeof pulmolens; text: string; ground: s
 
 export const coverTone = (slug: ProjectSlug) => ART[slug];
 
-/** The same line that runs around the Playground cards, just inside the edge. */
-function neonLine(ctx: CanvasRenderingContext2D, w: number, h: number, width: number) {
-  const neon = getComputedStyle(document.documentElement).getPropertyValue("--color-neon").trim();
+/** Neon line as on the Playground cards: white just inside a black cover, black on the edge of a light one. */
+function neonLine(ctx: CanvasRenderingContext2D, ground: string, w: number, h: number, width: number) {
+  const dark = ground === INK;
+  const inset = dark ? width * 2.2 : width / 2;
   ctx.save();
-  ctx.strokeStyle = neon;
-  ctx.shadowColor = neon;
-  ctx.shadowBlur = width * 2;
+  ctx.strokeStyle = ctx.shadowColor = dark ? "#fff" : INK;
   ctx.lineWidth = width;
-  ctx.strokeRect(width / 2, width / 2, w - width, h - width);
+  for (const blur of dark ? [width * 5, width * 2] : [width * 3]) {
+    ctx.shadowBlur = blur;
+    ctx.strokeRect(inset, inset, w - inset * 2, h - inset * 2);
+  }
   ctx.restore();
 }
 
@@ -255,14 +257,14 @@ export function drawCover(ctx: CanvasRenderingContext2D, slug: ProjectSlug, titl
   hinge.addColorStop(1, "rgba(0,0,0,0)");
   ctx.fillStyle = hinge;
   ctx.fillRect(0, 0, w * 0.075, h);
-  neonLine(ctx, w, h, w * 0.012);
+  neonLine(ctx, ground, w, h, w * 0.011);
 }
 
 export function drawSpine(ctx: CanvasRenderingContext2D, slug: ProjectSlug, title: string, w: number, h: number) {
   const { text, ground } = coverTone(slug);
   ctx.fillStyle = ground;
   ctx.fillRect(0, 0, w, h);
-  neonLine(ctx, w, h, w * 0.075);
+  neonLine(ctx, ground, w, h, w * 0.05);
   ctx.fillStyle = text;
   ctx.translate(w / 2, h * 0.08);
   ctx.rotate(Math.PI / 2);
