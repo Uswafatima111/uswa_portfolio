@@ -82,8 +82,6 @@ export const projects: Project[] = [
     },
     repository: "https://github.com/Uswafatima111/PulmoLense",
     // The root of this address answers 404. The interactive page is at /docs.
-    demo: "https://pulmolense-api.vercel.app/docs",
-    demoLabel: "Live API",
   },
   {
     slug: "maris",

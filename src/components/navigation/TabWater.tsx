@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type RefObject } from "react";
 import { prefersReducedMotion } from "@/lib/ink";
+import { pace } from "@/lib/pace";
 
 const DEPTH = 50;
 const SWELL = 15;
@@ -92,6 +93,9 @@ export function TabWater({ list, current }: { list: RefObject<HTMLUListElement |
         measure();
         pouredAt = now;
       }
+      // The slow swell needs half the frames. The full rate is for when something moves.
+      const busy = hovered || Math.abs(swell.vx) > 2 || swell.stir > 0.02 || now - pouredAt < POUR_MS + 200;
+      if (!busy && now - last < (pace() > 1 ? 60 : 30)) return;
       const dt = Math.min((now - last) / 1000, 0.04);
       last = now;
       const tab = hovered ?? [...ul.children].find((li) => li.getAttribute("data-tab") === active.current);

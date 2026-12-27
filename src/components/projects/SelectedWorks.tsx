@@ -5,10 +5,13 @@ import { useCallback, useEffect, useRef, useState, type PointerEvent } from "rea
 import { useInkNavigation } from "@/components/transitions/TransitionProvider";
 import { InkLink } from "@/components/transitions/InkLink";
 import { projects } from "@/data/projects";
+import { loadArt } from "@/lib/covers";
 import { prefersReducedMotion } from "@/lib/ink";
+import { whenQuiet } from "@/lib/pace";
 import { CoverArt } from "./CoverArt";
 
-const BookStage = dynamic(() => import("@/three/scenes/BookStage"), { ssr: false });
+const loadStage = () => import("@/three/scenes/BookStage");
+const BookStage = dynamic(loadStage, { ssr: false });
 
 const mod = (n: number, m: number) => ((n % m) + m) % m;
 
@@ -50,6 +53,23 @@ export function SelectedWorks() {
     return () => {
       near.disconnect();
       visible.disconnect();
+    };
+  }, []);
+
+  // Fetch the 3D code and the covers while nothing else is going on, so arriving here does not stutter.
+  useEffect(() => {
+    const saver = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
+    if (saver || prefersReducedMotion()) return;
+    let cancel = () => {};
+    const timer = setTimeout(() => {
+      cancel = whenQuiet(() => {
+        loadStage().catch(() => {});
+        projects.forEach((p) => loadArt(p.slug));
+      });
+    }, 5000);
+    return () => {
+      clearTimeout(timer);
+      cancel();
     };
   }, []);
 
@@ -160,7 +180,7 @@ export function SelectedWorks() {
           <p>{project.summary}</p>
           {project.demo && (
             <a className="textlink" href={project.demo} target="_blank" rel="noreferrer">
-              {project.demoLabel ?? "Live demo"}<span className="sr-only"> of {project.title}</span>
+              Live demo<span className="sr-only"> of {project.title}</span>
             </a>
           )}
         </div>

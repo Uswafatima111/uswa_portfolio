@@ -1,3 +1,4 @@
+import { paced } from "@/lib/pace";
 import { createFullscreenTriangle, createProgram } from "@/lib/gl";
 import { PRELUDE } from "@/three/shaders/prelude";
 
@@ -69,7 +70,7 @@ export function createPreludeScene(canvas: HTMLCanvasElement, fontFamily: string
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
 
-  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+  const dpr = Math.min(window.devicePixelRatio || 1, paced([1.5, 1.2, 1, 0.75]));
   canvas.width = Math.round(canvas.clientWidth * dpr);
   canvas.height = Math.round(canvas.clientHeight * dpr);
 

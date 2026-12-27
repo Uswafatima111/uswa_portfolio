@@ -1,4 +1,5 @@
-import { createFullscreenTriangle, createProgram, type Program } from "@/lib/gl";
+import { createFullscreenTriangle, createPrograms, type Program } from "@/lib/gl";
+import { onPace, pace, reportFrame } from "@/lib/pace";
 import * as shaders from "@/three/shaders/ink";
 
 interface Target {
@@ -64,14 +65,16 @@ export class InkEngine {
   private curl!: Target;
   private divergence!: Target;
 
+  private base: number;
   private tier: number;
+  private stale = false;
+  private stopPace: () => void;
   private aspect = 1;
   private cssHeight = 1;
   private raf = 0;
   private last = 0;
   private lastInput = 0;
   private clock = 0;
-  private slowFrames = 0;
   private pendingScroll = 0;
   private pointer: Point | null = null;
   private queue: { from: Point; to: Point; dt: number }[] = [];
@@ -92,24 +95,35 @@ export class InkEngine {
       throw new Error("Float render targets are not available");
     }
     this.gl = gl;
-    this.tier = coarse ? 2 : 0;
+    this.base = coarse ? 2 : 0;
+    this.tier = Math.min(this.base + pace(), TIERS.length - 1);
     this.quad = createFullscreenTriangle(gl);
-    this.programs = {
-      advect: createProgram(gl, shaders.ADVECT),
-      splatVelocity: createProgram(gl, shaders.SPLAT_VELOCITY),
-      splatDye: createProgram(gl, shaders.SPLAT_DYE),
-      curl: createProgram(gl, shaders.CURL),
-      forces: createProgram(gl, shaders.FORCES),
-      divergence: createProgram(gl, shaders.DIVERGENCE),
-      pressure: createProgram(gl, shaders.PRESSURE),
-      project: createProgram(gl, shaders.PROJECT),
-      ripple: createProgram(gl, shaders.RIPPLE),
-      front: createProgram(gl, shaders.FRONT),
-      fill: createProgram(gl, shaders.FILL),
-      display: createProgram(gl, shaders.DISPLAY),
+    const sources = {
+      advect: shaders.ADVECT,
+      splatVelocity: shaders.SPLAT_VELOCITY,
+      splatDye: shaders.SPLAT_DYE,
+      curl: shaders.CURL,
+      forces: shaders.FORCES,
+      divergence: shaders.DIVERGENCE,
+      pressure: shaders.PRESSURE,
+      project: shaders.PROJECT,
+      ripple: shaders.RIPPLE,
+      front: shaders.FRONT,
+      fill: shaders.FILL,
+      display: shaders.DISPLAY,
     };
+    const built = createPrograms(gl, Object.values(sources).map((frag) => [frag]));
+    this.programs = Object.fromEntries(Object.keys(sources).map((name, i) => [name, built[i]])) as typeof this.programs;
     this.allocate();
     this.render();
+    this.show(false);
+    // Changing size wipes the water, so a covered screen waits until it has drained.
+    this.stopPace = onPace(() => (this.stale = true));
+  }
+
+  /** Blending a full-screen layer costs every frame, so it only exists while there is ink to see. */
+  private show(visible: boolean) {
+    this.canvas.style.visibility = visible ? "" : "hidden";
   }
 
   /* ---------------------------------------------------------------- input */
@@ -157,6 +171,7 @@ export class InkEngine {
     this.held = true;
     this.fill(this.dye.read, 1);
     this.render();
+    this.show(true);
   }
 
   flood(x: number, y: number, duration = 750) {
@@ -208,6 +223,7 @@ export class InkEngine {
   dispose() {
     if (this.disposed) return;
     this.disposed = true;
+    this.stopPace();
     this.pause();
     this.finishFront();
     this.release();
@@ -218,6 +234,7 @@ export class InkEngine {
   private wake(active = true) {
     if (active) this.lastInput = performance.now();
     if (this.raf || this.disposed || document.hidden) return;
+    this.show(true);
     this.last = performance.now();
     this.raf = requestAnimationFrame(this.frame);
   }
@@ -225,7 +242,8 @@ export class InkEngine {
   private frame = (now: number) => {
     const elapsed = now - this.last;
     this.last = now;
-    this.watchPerformance(elapsed);
+    reportFrame(now);
+    if (this.stale && !this.held && !this.front) this.adapt();
     const dt = Math.min(Math.max(elapsed, 1), 33) / 1000;
     this.clock += dt;
     this.step(dt, now);
@@ -239,15 +257,12 @@ export class InkEngine {
     if (!this.held) this.clear();
   };
 
-  /** Drop to a cheaper tier when frames stay slow, rather than letting the page stutter. */
-  private watchPerformance(elapsed: number) {
-    if (elapsed > 24 && elapsed < 400) this.slowFrames++;
-    else this.slowFrames = Math.max(0, this.slowFrames - 2);
-    if (this.slowFrames > 24 && this.tier < TIERS.length - 1 && !this.held) {
-      this.tier++;
-      this.slowFrames = 0;
-      this.resize();
-    }
+  private adapt() {
+    this.stale = false;
+    const tier = Math.min(this.base + pace(), TIERS.length - 1);
+    if (tier === this.tier) return;
+    this.tier = tier;
+    this.resize();
   }
 
   /* ----------------------------------------------------------- simulation */
@@ -451,6 +466,7 @@ export class InkEngine {
       this.fill(f.write, 0);
     }
     this.render();
+    this.show(false);
   }
 
   private allocate() {

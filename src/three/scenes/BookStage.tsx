@@ -4,7 +4,8 @@ import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber"
 import gsap from "gsap";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
-import { drawCover, drawInside, drawSpine, coverTone, displayFamily } from "@/lib/covers";
+import { drawCover, drawInside, drawSpine, coverTone, displayFamily, loadArt } from "@/lib/covers";
+import { onPace, paced, reportFrame } from "@/lib/pace";
 import type { Project } from "@/types/content";
 
 const W = 2;
@@ -15,6 +16,9 @@ const BOARD = 0.045;
 /** The canvas is taller than its section (see .works-stage in globals.css), so an open book is never cropped. */
 const BLEED = 1.4;
 const FOV = (2 * Math.atan(Math.tan((17 * Math.PI) / 180) * BLEED) * 180) / Math.PI;
+
+/** Highest pixel ratio of the stage, from full detail to the lightest. */
+const DETAIL = [1.75, 1.4, 1.1, 0.85];
 
 type Drawer = (ctx: CanvasRenderingContext2D, w: number, h: number) => void;
 
@@ -63,6 +67,7 @@ export interface StageProps {
 }
 
 interface BookProps extends Pick<StageProps, "drag" | "position" | "opening" | "onSelect"> {
+  art: HTMLImageElement | null;
   project: Project;
   index: number;
   count: number;
@@ -70,7 +75,7 @@ interface BookProps extends Pick<StageProps, "drag" | "position" | "opening" | "
   shadow: THREE.Texture;
 }
 
-function Book({ project, index, count, position, drag, opening, onSelect, edges, shadow }: BookProps) {
+function Book({ art, project, index, count, position, drag, opening, onSelect, edges, shadow }: BookProps) {
   const group = useRef<THREE.Group>(null);
   const hinge = useRef<THREE.Group>(null);
   const shadowRef = useRef<THREE.Mesh>(null);
@@ -81,12 +86,12 @@ function Book({ project, index, count, position, drag, opening, onSelect, edges,
 
   const { cover, inside, spine, tone } = useMemo(
     () => ({
-      cover: makeTexture(900, 1242, (c, w, h) => drawCover(c, project.slug, project.title, w, h)),
+      cover: makeTexture(900, 1242, (c, w, h) => drawCover(c, project.slug, art, project.title, w, h)),
       inside: makeTexture(768, 1060, (c, w, h) => drawInside(c, project.title, project.subtitle, w, h)),
       spine: makeTexture(128, 1180, (c, w, h) => drawSpine(c, project.slug, project.title, w, h)),
       tone: coverTone(project.slug),
     }),
-    [project],
+    [project, art],
   );
   useEffect(() => () => [cover, inside, spine].forEach((t) => t.dispose()), [cover, inside, spine]);
 
@@ -215,23 +220,28 @@ function Fit() {
 
 export default function BookStage(props: StageProps) {
   const { projects, running, onReady } = props;
-  const [fonts, setFonts] = useState(false);
+  const [art, setArt] = useState<(HTMLImageElement | null)[] | null>(null);
+  const [dpr, setDpr] = useState(() => paced(DETAIL));
+
+  useEffect(() => onPace(() => setDpr(paced(DETAIL))), []);
 
   useEffect(() => {
     let live = true;
     const family = displayFamily();
-    Promise.all([document.fonts.load(`700 100px ${family}`, "PulmoLens"), document.fonts.load(`italic 600 100px ${family}`, "UF")])
-      .catch(() => {})
-      .then(() => live && setFonts(true));
+    const fonts = Promise.all([
+      document.fonts.load(`700 100px ${family}`, "PulmoLens"),
+      document.fonts.load(`italic 600 100px ${family}`, "UF"),
+    ]).catch(() => {});
+    Promise.all([Promise.all(projects.map((p) => loadArt(p.slug))), fonts]).then(([images]) => live && setArt(images));
     return () => {
       live = false;
     };
-  }, []);
+  }, [projects]);
 
-  if (!fonts) return null;
+  if (!art) return null;
   return (
     <Canvas
-      dpr={[1, 1.75]}
+      dpr={Math.min(window.devicePixelRatio || 1, dpr)}
       flat
       frameloop={running ? "always" : "never"}
       camera={{ fov: FOV, near: 0.1, far: 40 }}
@@ -243,12 +253,13 @@ export default function BookStage(props: StageProps) {
       <ambientLight intensity={1.55} color="#fffaf0" />
       <directionalLight position={[-3, 4, 6]} intensity={2.1} color="#ffffff" />
       <directionalLight position={[5, 1, 2]} intensity={0.55} color="#fff6e6" />
-      <Shelf {...props} projects={projects} />
+      <Shelf {...props} art={art} />
     </Canvas>
   );
 }
 
-function Shelf({ projects, position, drag, opening, onSelect }: StageProps) {
+function Shelf({ projects, art, position, drag, opening, onSelect }: StageProps & { art: (HTMLImageElement | null)[] }) {
+  useFrame(() => reportFrame(performance.now()));
   const edges = useMemo(makePageEdges, []);
   const shadow = useMemo(makeShadow, []);
   useEffect(
@@ -261,6 +272,7 @@ function Shelf({ projects, position, drag, opening, onSelect }: StageProps) {
   return projects.map((project, index) => (
     <Book
       key={project.slug}
+      art={art[index]}
       {...{ project, index, position, drag, opening, onSelect, edges, shadow }}
       count={projects.length}
     />

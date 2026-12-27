@@ -53,8 +53,6 @@ export interface Project {
   repository: string;
   /** Leave out until a working deployment exists. The link only renders when set. */
   demo?: string;
-  /** Set when the deployment is something other than the full app. */
-  demoLabel?: string;
 }
 
 export interface PlaygroundProject {

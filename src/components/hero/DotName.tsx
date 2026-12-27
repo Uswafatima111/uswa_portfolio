@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { createProgram } from "@/lib/gl";
 import { prefersReducedMotion } from "@/lib/ink";
+import { onPace, paced, reportFrame } from "@/lib/pace";
 import { DOTS_BLANK, DOTS_FRAG, DOTS_STEP, DOTS_VERT } from "@/three/shaders/dots";
 
 /** Seconds from the first dot appearing to the finished name. */
@@ -13,9 +14,16 @@ const FLOATS = 4;
 
 /** Fills the letters with dots. Returns x, y pairs in the stage's own pixels, and the gap between dots. */
 function sample(words: HTMLElement[], stage: DOMRect, dpr: number, most: number) {
+  // Only the part of the stage that holds the words, plus a little for overhanging serifs.
+  const boxes = words.map((word) => word.getBoundingClientRect());
+  const pad = boxes[0].height * 0.15;
+  const x0 = Math.max(Math.min(...boxes.map((b) => b.left)) - stage.left - pad, 0);
+  const y0 = Math.max(Math.min(...boxes.map((b) => b.top)) - stage.top - pad, 0);
+  const x1 = Math.min(Math.max(...boxes.map((b) => b.right)) - stage.left + pad, stage.width);
+  const y1 = Math.min(Math.max(...boxes.map((b) => b.bottom)) - stage.top + pad, stage.height);
   const map = document.createElement("canvas");
-  map.width = Math.ceil(stage.width * DETAIL);
-  map.height = Math.ceil(stage.height * DETAIL);
+  map.width = Math.ceil((x1 - x0) * DETAIL);
+  map.height = Math.ceil((y1 - y0) * DETAIL);
   const ctx = map.getContext("2d", { willReadFrequently: true })!;
   // Letters are placed one by one from the real heading, so spacing and kerning match it exactly.
   for (const word of words) {
@@ -34,7 +42,7 @@ function sample(words: HTMLElement[], stage: DOMRect, dpr: number, most: number)
       const ascent = m.fontBoundingBoxAscent * (px / 18);
       const descent = m.fontBoundingBoxDescent * (px / 18);
       const baseline = box.top - stage.top + (box.height - ascent - descent) / 2 + ascent;
-      ctx.setTransform(zoom, 0, 0, zoom, (box.left - stage.left) * DETAIL, baseline * DETAIL);
+      ctx.setTransform(zoom, 0, 0, zoom, (box.left - stage.left - x0) * DETAIL, (baseline - y0) * DETAIL);
       ctx.fillText(letter.toUpperCase(), 0, 0);
     });
   }
@@ -45,13 +53,18 @@ function sample(words: HTMLElement[], stage: DOMRect, dpr: number, most: number)
   const finest = dpr <= 1.4 ? 1.2 : stage.width < 700 ? 0.68 : 0.85;
   const gap = Math.max(finest, Math.sqrt(filled / DETAIL ** 2 / most));
   const homes: number[] = [];
-  for (let y = 0; y < stage.height; y += gap) {
-    for (let x = 0; x < stage.width; x += gap) {
+  for (let y = gap; y < y1 - y0 - gap; y += gap) {
+    for (let x = gap; x < x1 - x0 - gap; x += gap) {
       const px = x + (Math.random() - 0.5) * gap * 0.7;
       const py = y + (Math.random() - 0.5) * gap * 0.7;
       const at = (Math.round(py * DETAIL) * map.width + Math.round(px * DETAIL)) * 4 + 3;
-      if (data[at] > 110) homes.push(px, py);
+      if (data[at] > 110) homes.push(px + x0, py + y0);
     }
+  }
+  // Shuffled, so that drawing only the first part of the list thins the name evenly.
+  for (let i = homes.length / 2 - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    for (const axis of [0, 1]) [homes[i * 2 + axis], homes[j * 2 + axis]] = [homes[j * 2 + axis], homes[i * 2 + axis]];
   }
   return { homes, gap };
 }
@@ -80,22 +93,35 @@ function createDots(canvas: HTMLCanvasElement) {
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   let now = 0;
   let count = 0;
+  let shown = 0;
+  let gap = 1;
   let size = 1;
   let reach = 1;
   const view = { w: 1, h: 1 };
 
+  /** On slower devices fewer, larger dots cover the same letters. */
+  const ease = () => {
+    const dpr = Math.min(window.devicePixelRatio || 1, paced([2, 1.5, 1.25, 1]));
+    const share = Math.min(Math.max(paced([1, 0.8, 0.65, 0.5]), 24000 / count), 1);
+    canvas.width = Math.round(view.w * dpr);
+    canvas.height = Math.round(view.h * dpr);
+    shown = Math.round(count * share);
+    size = (gap / Math.sqrt(share)) * dpr;
+  };
+
   return {
+    ease,
     fit(words: HTMLElement[], stage: DOMRect) {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const small = stage.width < 700;
-      const { homes, gap } = sample(words, stage, dpr, small ? 60000 : 150000);
+      const sampled = sample(words, stage, dpr, small ? 60000 : 150000);
+      const { homes } = sampled;
+      gap = sampled.gap;
       if (!homes.length) throw new Error("No letters to fill");
       [view.w, view.h] = [stage.width, stage.height];
-      canvas.width = Math.round(view.w * dpr);
-      canvas.height = Math.round(view.h * dpr);
-      size = gap * dpr;
       reach = small ? 46 : Math.min(Math.max(view.w * 0.055, 60), 100);
       count = homes.length / 2;
+      ease();
       const layout = new Float32Array(count * FLOATS);
       const start = new Float32Array(count * FLOATS);
       for (let i = 0; i < count; i++) {
@@ -122,7 +148,7 @@ function createDots(canvas: HTMLCanvasElement) {
       gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK, feedback);
       gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER, 0, states[1 - now]);
       gl.beginTransformFeedback(gl.POINTS);
-      gl.drawArrays(gl.POINTS, 0, count);
+      gl.drawArrays(gl.POINTS, 0, shown);
       gl.endTransformFeedback();
       gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER, 0, null);
       gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK, null);
@@ -137,7 +163,7 @@ function createDots(canvas: HTMLCanvasElement) {
       gl.uniform2f(paint.u.uView, view.w, view.h);
       gl.uniform1f(paint.u.uSize, size);
       gl.bindVertexArray(arrays[now]);
-      gl.drawArrays(gl.POINTS, 0, count);
+      gl.drawArrays(gl.POINTS, 0, shown);
     },
     dispose: () => gl.getExtension("WEBGL_lose_context")?.loseContext(),
   };
@@ -179,6 +205,7 @@ export function DotName({ lines }: { lines: string[] }) {
       mark("type");
     };
     const frame = (now: number) => {
+      reportFrame(now);
       const dt = Math.min((now - last) / 1000, 0.1);
       last = now;
       if (hand) {
@@ -206,6 +233,13 @@ export function DotName({ lines }: { lines: string[] }) {
       last = performance.now();
       raf = requestAnimationFrame(frame);
     };
+
+    /** The cursor only matters near the letters. Elsewhere the dots can stay asleep. */
+    const near = (x: number, y: number) =>
+      words.some((word) => {
+        const box = word.getBoundingClientRect();
+        return x > box.left - 120 && x < box.right + 120 && y > box.top - 120 && y < box.bottom + 120;
+      });
 
     const start = async () => {
       await document.fonts.ready;
@@ -251,10 +285,14 @@ export function DotName({ lines }: { lines: string[] }) {
       if (visible) wake();
     });
     seen.observe(stage);
+    const stopPace = onPace(() => {
+      dots?.ease();
+      wake();
+    });
 
     const onMove = (e: PointerEvent) => {
       hand = { x: e.clientX, y: e.clientY };
-      wake();
+      if (raf || near(e.clientX, e.clientY)) wake();
     };
     const onGone = (e: PointerEvent) => {
       if (e.type === "pointerout" ? e.relatedTarget : e.pointerType === "mouse") return;
@@ -274,6 +312,7 @@ export function DotName({ lines }: { lines: string[] }) {
       watcher.disconnect();
       resizer.disconnect();
       seen.disconnect();
+      stopPace();
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerdown", onMove);
       window.removeEventListener("scroll", wake);

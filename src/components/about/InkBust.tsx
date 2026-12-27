@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { createProgram } from "@/lib/gl";
 import { prefersReducedMotion } from "@/lib/ink";
+import { paced, reportFrame, whenQuiet } from "@/lib/pace";
 import { BUST_FRAG, BUST_VERT } from "@/three/shaders/bust";
 
 /** Working grid for the volume. Fine enough for smooth light, small enough to solve in a few milliseconds. */
@@ -27,28 +28,31 @@ function inflate(image: HTMLImageElement) {
   const ctx = canvas.getContext("2d", { willReadFrequently: true })!;
   ctx.drawImage(image, 0, 0, COLS, ROWS);
   const alpha = ctx.getImageData(0, 0, COLS, ROWS).data;
-  const u = new Float32Array(COLS * ROWS);
-  const at = (x: number, y: number) => {
-    // The body carries on below the picture, so the lower edge is left open.
-    const row = Math.min(y, ROWS - 1);
-    return x < 0 || x >= COLS || row < 0 ? 0 : u[row * COLS + x];
-  };
+  // One spare cell all round stands for the empty page, so the solver needs no edge checks.
+  const wide = COLS + 2;
+  const u = new Float32Array(wide * (ROWS + 2));
+  const inside: number[] = [];
+  for (let y = 0; y < ROWS; y++) {
+    for (let x = 0; x < COLS; x++) if (alpha[(y * COLS + x) * 4 + 3] >= 110) inside.push((y + 1) * wide + x + 1);
+  }
+  const cells = Int32Array.from(inside);
+  const floor = ROWS * wide;
   for (let pass = 0; pass < 150; pass++) {
-    for (let y = 0; y < ROWS; y++) {
-      for (let x = 0; x < COLS; x++) {
-        const i = y * COLS + x;
-        if (alpha[i * 4 + 3] < 110) continue;
-        const next = (at(x - 1, y) + at(x + 1, y) + at(x, y - 1) + at(x, y + 1) + 1) / 4;
-        u[i] += (next - u[i]) * 1.9;
-      }
+    // The body carries on below the picture, so the lower edge is left open.
+    u.copyWithin(floor + wide, floor, floor + wide);
+    for (let k = 0; k < cells.length; k++) {
+      const i = cells[k];
+      u[i] += ((u[i - 1] + u[i + 1] + u[i - wide] + u[i + wide] + 1) / 4 - u[i]) * 1.9;
     }
   }
+  u.copyWithin(floor + wide, floor, floor + wide);
+  const at = (x: number, y: number) => u[(y + 1) * wide + x + 1];
   const peak = u.reduce((a, b) => Math.max(a, b), 1e-6);
   const shape = new Float32Array(COLS * ROWS * 4);
   for (let y = 0; y < ROWS; y++) {
     for (let x = 0; x < COLS; x++) {
       const i = y * COLS + x;
-      const depth = Math.sqrt(Math.max(u[i], 0) / peak);
+      const depth = Math.sqrt(Math.max(at(x, y), 0) / peak);
       const slope = 11 / peak;
       shape.set([depth * 0.24, (at(x - 1, y) - at(x + 1, y)) * slope, (at(x, y + 1) - at(x, y - 1)) * slope, 1], i * 4);
     }
@@ -86,7 +90,7 @@ function buildGrid(cols: number, rows: number) {
 }
 
 function createBust(canvas: HTMLCanvasElement, image: HTMLImageElement) {
-  const gl = canvas.getContext("webgl2", { alpha: true, antialias: true, depth: false });
+  const gl = canvas.getContext("webgl2", { alpha: true, antialias: true, depth: true });
   if (!gl) throw new Error("WebGL2 is not available");
   const program = createProgram(gl, BUST_FRAG, BUST_VERT);
   const { points, index } = buildGrid(90, 112);
@@ -115,11 +119,13 @@ function createBust(canvas: HTMLCanvasElement, image: HTMLImageElement) {
   gl.uniform1i(program.u.uImage, 0);
   gl.uniform1i(program.u.uShape, 1);
   gl.uniform1f(program.u.uAspect, image.naturalHeight / image.naturalWidth);
+  // The near side is drawn first, so the far side is only worked out where it shows.
+  gl.enable(gl.DEPTH_TEST);
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   return {
     render(t: number, turnX: number, turnY: number) {
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const dpr = Math.min(window.devicePixelRatio || 1, paced([1.5, 1.25, 1, 0.75]));
       const [w, h] = [Math.round(canvas.clientWidth * dpr), Math.round(canvas.clientHeight * dpr)];
       if (canvas.width !== w || canvas.height !== h) {
         canvas.width = w;
@@ -127,14 +133,14 @@ function createBust(canvas: HTMLCanvasElement, image: HTMLImageElement) {
       }
       gl.viewport(0, 0, w, h);
       gl.clearColor(0, 0, 0, 0);
-      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.uniform1f(program.u.uTime, t);
       gl.uniform1f(program.u.uFlow, smooth(t, -0.25, 1.3));
       // Overshoots a little as it fills, like something soft finding its shape.
       const fill = smooth(t, 0.55, 1.9) * (1 + 0.22 * Math.sin((t - 1.4) * 5) * Math.exp(-Math.max(t - 1.4, 0) * 1.9));
       gl.uniform1f(program.u.uFill, fill);
       gl.uniform2f(program.u.uTurn, turnX * Math.min(fill, 1), turnY * Math.min(fill, 1));
-      for (const side of [-1, 1]) {
+      for (const side of [1, -1]) {
         gl.uniform1f(program.u.uSide, side);
         gl.drawElements(gl.TRIANGLES, index.length, gl.UNSIGNED_SHORT, 0);
       }
@@ -169,6 +175,7 @@ export function InkBust() {
 
     const frame = (now: number) => {
       raf = visible ? requestAnimationFrame(frame) : 0;
+      reportFrame(now);
       const dt = Math.min((now - last) / 1000, 0.25);
       last = now;
       time += dt;
@@ -192,6 +199,8 @@ export function InkBust() {
         await image.decode();
         if (!live) return;
         bust = createBust(canvas, image);
+        // Draw once out of sight, so the graphics card has everything ready.
+        bust.render(0, 0, 0);
         setState("live");
         run();
       } catch {
@@ -208,6 +217,8 @@ export function InkBust() {
       { rootMargin: "0px 0px -5% 0px" },
     );
     observer.observe(figure.current!);
+    // Shaping the body takes a moment, so it happens before anyone scrolls here.
+    const skipEarly = whenQuiet(start, 6000);
     const onMove = (e: PointerEvent) => {
       if (e.pointerType !== "mouse" || !visible) return;
       const box = canvas.getBoundingClientRect();
@@ -221,6 +232,7 @@ export function InkBust() {
     return () => {
       live = false;
       observer.disconnect();
+      skipEarly();
       cancelAnimationFrame(raf);
       window.removeEventListener("pointermove", onMove);
       canvas.removeEventListener("webglcontextlost", onLost);

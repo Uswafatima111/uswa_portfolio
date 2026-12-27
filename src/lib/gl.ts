@@ -13,41 +13,41 @@ export interface Program {
   u: Record<string, WebGLUniformLocation | null>;
 }
 
-export function createProgram(
-  gl: WebGL2RenderingContext,
-  frag: string,
-  vert = FULLSCREEN_VERT,
-  feedback?: string[],
-): Program {
-  const handle = gl.createProgram()!;
-  const shaders = [
-    [gl.VERTEX_SHADER, vert],
-    [gl.FRAGMENT_SHADER, frag],
-  ] as const;
-  const compiled = shaders.map(([type, src]) => {
-    const shader = gl.createShader(type)!;
-    gl.shaderSource(shader, src);
-    gl.compileShader(shader);
-    gl.attachShader(handle, shader);
-    return shader;
-  });
-  gl.bindAttribLocation(handle, 0, "aPos");
-  if (feedback) gl.transformFeedbackVaryings(handle, feedback, gl.INTERLEAVED_ATTRIBS);
-  gl.linkProgram(handle);
-  if (!gl.getProgramParameter(handle, gl.LINK_STATUS)) {
-    const log = compiled.map((s) => gl.getShaderInfoLog(s)).join("\n");
-    throw new Error(`Shader failed to build: ${gl.getProgramInfoLog(handle)}\n${log}`);
-  }
-  compiled.forEach((s) => gl.deleteShader(s));
+type Source = [frag: string, vert?: string, feedback?: string[]];
 
-  const u: Program["u"] = {};
-  const count = gl.getProgramParameter(handle, gl.ACTIVE_UNIFORMS) as number;
-  for (let i = 0; i < count; i++) {
-    const info = gl.getActiveUniform(handle, i)!;
-    u[info.name] = gl.getUniformLocation(handle, info.name);
-  }
-  return { handle, u };
+/** Starts every compile before asking for a result, so drivers can work on them side by side. */
+export function createPrograms(gl: WebGL2RenderingContext, sources: Source[]): Program[] {
+  const started = sources.map(([frag, vert = FULLSCREEN_VERT, feedback]) => {
+    const handle = gl.createProgram()!;
+    const shaders = ([[gl.VERTEX_SHADER, vert], [gl.FRAGMENT_SHADER, frag]] as const).map(([type, src]) => {
+      const shader = gl.createShader(type)!;
+      gl.shaderSource(shader, src);
+      gl.compileShader(shader);
+      gl.attachShader(handle, shader);
+      return shader;
+    });
+    gl.bindAttribLocation(handle, 0, "aPos");
+    if (feedback) gl.transformFeedbackVaryings(handle, feedback, gl.INTERLEAVED_ATTRIBS);
+    gl.linkProgram(handle);
+    return { handle, shaders };
+  });
+  return started.map(({ handle, shaders }) => {
+    if (!gl.getProgramParameter(handle, gl.LINK_STATUS)) {
+      const log = shaders.map((s) => gl.getShaderInfoLog(s)).join("\n");
+      throw new Error(`Shader failed to build: ${gl.getProgramInfoLog(handle)}\n${log}`);
+    }
+    shaders.forEach((s) => gl.deleteShader(s));
+    const u: Program["u"] = {};
+    const count = gl.getProgramParameter(handle, gl.ACTIVE_UNIFORMS) as number;
+    for (let i = 0; i < count; i++) {
+      const info = gl.getActiveUniform(handle, i)!;
+      u[info.name] = gl.getUniformLocation(handle, info.name);
+    }
+    return { handle, u };
+  });
 }
+
+export const createProgram = (gl: WebGL2RenderingContext, ...source: Source) => createPrograms(gl, [source])[0];
 
 export function createFullscreenTriangle(gl: WebGL2RenderingContext) {
   const vao = gl.createVertexArray()!;
