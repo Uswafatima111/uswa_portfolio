@@ -12,22 +12,19 @@ export function About() {
           <div data-reveal>
             <h3>How I work</h3>
             <p>
-              I believe in learning by building, experimenting beyond the familiar, and creating technology that makes a
-              difference. Most of what I know started as something I wanted to make.
+              I start with “what if?” and open the editor before I have the answer. I build it, break it, laugh, and build it better. If I have never tried it before, that is usually the reason I pick it.
             </p>
           </div>
           <div data-reveal>
             <h3>What I build</h3>
             <p>
-              Complete applications across frontend and backend. Lately I have been going deeper into artificial
-              intelligence: deep learning, computer vision, and systems that can explain themselves.
+              Whole apps, from the button you press to the brain behind it. I have loved building with AI from the start: tools that read X-rays, trace oil spills, and show you how they got there.
             </p>
           </div>
           <div data-reveal>
             <h3>What keeps me curious</h3>
             <p>
-              The place where technology and creativity overlap. This site is one of those experiments: the ink is a real
-              fluid simulation, and it reads your hand.
+              The moment a wild idea suddenly works. I like technology with a bit of magic in it, like the ink on this page. It is a real fluid simulation, so go on, give it a stir.
             </p>
           </div>
         </div>
