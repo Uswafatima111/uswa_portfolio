@@ -107,7 +107,7 @@ function Block({ project, index }: { project: PlaygroundProject; index: number }
     if (!h.moved) return;
     if (performance.now() - h.at > 90 || prefersReducedMotion()) h.vx = h.vy = 0;
     h.raf = requestAnimationFrame(glide);
-    setTimeout(() => (h.moved = false), 0);
+    setTimeout(() => (h.moved = false), 80);
   };
   const turn = () => !hand.current.moved && setTurned((t) => !t);
 
@@ -115,6 +115,7 @@ function Block({ project, index }: { project: PlaygroundProject; index: number }
     <li
       ref={ref}
       className="block"
+      data-tone={index % 2 ? "ink" : "paper"}
       data-turned={turned || undefined}
       style={{ "--r": `${pose.r}deg`, "--rest": `${pose.y}px`, "--lean": `${pose.lean}deg`, "--i": index, "--colour": project.colour } as CSSProperties}
       onPointerDown={onDown}

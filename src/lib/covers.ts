@@ -1,6 +1,6 @@
 import type { ProjectSlug } from "@/types/content";
 
-/** Procedural cover art in ink, with one highlight colour for the title band and spine of each book. The same drawings dress the 3D books and the case-study heroes. */
+/** Procedural cover art in ink, with one neon line around each book. The same drawings dress the 3D books and the case-study heroes. */
 
 const INK = "#0b0a09";
 const PAPER = "#f2eee6";
@@ -190,13 +190,31 @@ function amma(ctx: CanvasRenderingContext2D, w: number, h: number) {
   ctx.fill();
 }
 
-const ART: Record<ProjectSlug, { draw: typeof pulmolens; colour: string }> = {
-  pulmolens: { draw: pulmolens, colour: "#f3bb3f" },
-  maris: { draw: maris, colour: "#7dbdb0" },
-  amma: { draw: amma, colour: "#f0917a" },
+const ART: Record<ProjectSlug, { draw: typeof pulmolens; text: string; ground: string; neon: string }> = {
+  pulmolens: { draw: pulmolens, text: PAPER, ground: INK, neon: "#ffb300" },
+  maris: { draw: maris, text: INK, ground: PAPER, neon: "#00c8a0" },
+  amma: { draw: amma, text: INK, ground: SILVER, neon: "#ff4d6d" },
 };
 
-export const coverColour = (slug: ProjectSlug) => ART[slug].colour;
+export const coverTone = (slug: ProjectSlug) => ART[slug];
+
+/** A lit tube just inside the edge: a wide glow, the colour, then a pale core. */
+function neonLine(ctx: CanvasRenderingContext2D, colour: string, w: number, h: number, inset: number, width: number) {
+  ctx.save();
+  ctx.strokeStyle = colour;
+  ctx.shadowColor = colour;
+  ctx.lineWidth = width;
+  for (const blur of [width * 5, width * 2]) {
+    ctx.shadowBlur = blur;
+    ctx.strokeRect(inset, inset, w - inset * 2, h - inset * 2);
+  }
+  ctx.shadowBlur = 0;
+  ctx.globalAlpha = 0.55;
+  ctx.strokeStyle = "#fff";
+  ctx.lineWidth = width * 0.3;
+  ctx.strokeRect(inset, inset, w - inset * 2, h - inset * 2);
+  ctx.restore();
+}
 
 export function drawArt(ctx: CanvasRenderingContext2D, slug: ProjectSlug, w: number, h: number) {
   ctx.save();
@@ -226,14 +244,15 @@ function sturdyText(ctx: CanvasRenderingContext2D, text: string, x: number, y: n
 
 export function drawCover(ctx: CanvasRenderingContext2D, slug: ProjectSlug, title: string, w: number, h: number) {
   drawArt(ctx, slug, w, h);
+  const { text, ground, neon } = coverTone(slug);
   const family = displayFamily();
   const band = h * 0.2;
-  ctx.fillStyle = coverColour(slug);
+  ctx.fillStyle = ground;
   ctx.fillRect(0, h - band, w, band);
-  ctx.fillStyle = INK;
+  ctx.fillStyle = text;
   ctx.textBaseline = "alphabetic";
-  const size = fitText(ctx, title, w * 0.86, w * 0.2, (px) => `700 ${px}px ${family}`);
-  sturdyText(ctx, title, w * 0.065, h - band * 0.34, size);
+  const size = fitText(ctx, title, w * 0.82, w * 0.2, (px) => `700 ${px}px ${family}`);
+  sturdyText(ctx, title, w * 0.09, h - band * 0.34, size);
   // Hinge shadow, so it reads as a bound cover.
   const hinge = ctx.createLinearGradient(0, 0, w * 0.075, 0);
   hinge.addColorStop(0, "rgba(0,0,0,.28)");
@@ -242,12 +261,15 @@ export function drawCover(ctx: CanvasRenderingContext2D, slug: ProjectSlug, titl
   hinge.addColorStop(1, "rgba(0,0,0,0)");
   ctx.fillStyle = hinge;
   ctx.fillRect(0, 0, w * 0.075, h);
+  neonLine(ctx, neon, w, h, w * 0.018, w * 0.014);
 }
 
 export function drawSpine(ctx: CanvasRenderingContext2D, slug: ProjectSlug, title: string, w: number, h: number) {
-  ctx.fillStyle = coverColour(slug);
+  const { text, ground, neon } = coverTone(slug);
+  ctx.fillStyle = ground;
   ctx.fillRect(0, 0, w, h);
-  ctx.fillStyle = INK;
+  neonLine(ctx, neon, w, h, w * 0.07, w * 0.06);
+  ctx.fillStyle = text;
   ctx.translate(w / 2, h * 0.08);
   ctx.rotate(Math.PI / 2);
   ctx.textBaseline = "middle";

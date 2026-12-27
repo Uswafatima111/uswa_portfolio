@@ -2,9 +2,12 @@
 
 import { useEffect, useRef } from "react";
 
-const INTERACTIVE = "a, button, [role='button'], [data-cursor]";
+const INTERACTIVE = "a, button, [role='button'], body [data-cursor]";
 
-/** The nib: a small dot at the pointer. It opens into a ring over anything that responds. */
+/** What the cursor is called when it has nothing else to say. */
+const NAME = "lil";
+
+/** The nib: a drop of ink that carries its name. It opens wider over anything that responds. */
 export function Cursor() {
   const ref = useRef<HTMLDivElement>(null);
   const labelRef = useRef<HTMLSpanElement>(null);
@@ -21,7 +24,7 @@ export function Cursor() {
       const target = (e.target as Element | null)?.closest?.<HTMLElement>(INTERACTIVE);
       const label = target?.dataset.cursor ?? "";
       el.dataset.state = label ? "label" : target ? "ring" : "dot";
-      if (labelRef.current && label) labelRef.current.textContent = label;
+      if (labelRef.current && (label || !target)) labelRef.current.textContent = label || NAME;
     };
     const onLeave = () => delete root.dataset.cursor;
     window.addEventListener("pointermove", onMove, { passive: true });
@@ -36,7 +39,7 @@ export function Cursor() {
   return (
     <div ref={ref} className="nib" data-state="dot" aria-hidden="true">
       <i />
-      <span ref={labelRef} />
+      <span ref={labelRef}>{NAME}</span>
     </div>
   );
 }

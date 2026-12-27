@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { InkLink } from "@/components/transitions/InkLink";
+import { TabWater } from "./TabWater";
 
 const LINKS = [
   { id: "about", label: "About" },
@@ -18,6 +19,7 @@ export function Navigation() {
   const [current, setCurrent] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const menu = useRef<HTMLDialogElement>(null);
+  const tabs = useRef<HTMLUListElement>(null);
 
   useEffect(() => {
     setCurrent(null);
@@ -30,7 +32,7 @@ export function Navigation() {
     return () => observer.disconnect();
   }, [pathname]);
 
-  // Step aside while reading down the page, return on the way up.
+  // The small-screen menu button steps aside while reading down the page.
   const [away, setAway] = useState(false);
   useEffect(() => {
     let last = window.scrollY;
@@ -47,7 +49,7 @@ export function Navigation() {
   const close = () => menu.current?.close();
   const links = (onClick?: () => void) =>
     LINKS.map(({ id, label }) => (
-      <li key={id}>
+      <li key={id} data-tab={id}>
         <InkLink href={`/#${id}`} onClick={onClick} aria-current={current === id ? "true" : undefined}>
           {label}
         </InkLink>
@@ -58,7 +60,8 @@ export function Navigation() {
     <>
       <header className="masthead chrome" data-away={away || undefined}>
         <nav aria-label="Main" className="masthead-links">
-          <ul>{links()}</ul>
+          <TabWater list={tabs} current={current} />
+          <ul ref={tabs}>{links()}</ul>
         </nav>
         <button
           type="button"

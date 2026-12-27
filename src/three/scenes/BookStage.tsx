@@ -4,7 +4,7 @@ import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber"
 import gsap from "gsap";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
-import { drawCover, drawInside, drawSpine, coverColour, displayFamily } from "@/lib/covers";
+import { drawCover, drawInside, drawSpine, coverTone, displayFamily } from "@/lib/covers";
 import type { Project } from "@/types/content";
 
 const W = 2;
@@ -79,12 +79,12 @@ function Book({ project, index, count, position, drag, opening, onSelect, edges,
   const open = useRef({ cover: 0, pull: 0 });
   const viewport = useThree((s) => s.viewport);
 
-  const { cover, inside, spine, colour } = useMemo(
+  const { cover, inside, spine, tone } = useMemo(
     () => ({
       cover: makeTexture(900, 1242, (c, w, h) => drawCover(c, project.slug, project.title, w, h)),
       inside: makeTexture(768, 1060, (c, w, h) => drawInside(c, project.title, project.subtitle, w, h)),
       spine: makeTexture(128, 1180, (c, w, h) => drawSpine(c, project.slug, project.title, w, h)),
-      colour: coverColour(project.slug),
+      tone: coverTone(project.slug),
     }),
     [project],
   );
@@ -160,7 +160,7 @@ function Book({ project, index, count, position, drag, opening, onSelect, edges,
         {/* back board */}
         <mesh position={[0, 0, -DEPTH / 2]}>
           <boxGeometry args={[W, H, BOARD]} />
-          <meshPhongMaterial color={colour} specular="#2a2824" shininess={34} />
+          <meshPhongMaterial color={tone.ground} specular="#2a2824" shininess={34} />
         </mesh>
         {/* spine */}
         <mesh position={[-W / 2 - BOARD / 2 + 0.01, 0, 0]} rotation={[0, -Math.PI / 2, 0]}>
@@ -180,7 +180,7 @@ function Book({ project, index, count, position, drag, opening, onSelect, edges,
         <group ref={hinge} position={[-W / 2, 0, DEPTH / 2]}>
           <mesh position={[W / 2, 0, 0]}>
             <boxGeometry args={[W, H, BOARD]} />
-            <meshPhongMaterial color={colour} specular="#2a2824" shininess={34} />
+            <meshPhongMaterial color={tone.ground} specular="#2a2824" shininess={34} />
           </mesh>
           <mesh position={[W / 2, 0, BOARD / 2 + 0.002]}>
             <planeGeometry args={[W, H]} />

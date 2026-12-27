@@ -52,7 +52,7 @@ export default async function CaseStudy({ params }: Props) {
             </a>
             {project.demo && (
               <a className="textlink" href={project.demo} target="_blank" rel="noreferrer">
-                Live demo
+                {project.demoLabel ?? "Live demo"}
               </a>
             )}
           </div>

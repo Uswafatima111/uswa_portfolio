@@ -81,6 +81,9 @@ export const projects: Project[] = [
       ],
     },
     repository: "https://github.com/Uswafatima111/PulmoLense",
+    // The root of this address answers 404. The interactive page is at /docs.
+    demo: "https://pulmolense-api.vercel.app/docs",
+    demoLabel: "Live API",
   },
   {
     slug: "maris",
@@ -134,7 +137,6 @@ export const projects: Project[] = [
       "Passed the estimated origin and time window on to the vessel attribution stage.",
     ],
     outcomes: [
-      "Finalist at Smart India Hackathon 2026.",
       "An integrated pipeline from radar image to ranked vessels.",
       "Vessel attribution currently runs on synthetic ship-tracking data, as the repository states.",
     ],

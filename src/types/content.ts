@@ -53,6 +53,8 @@ export interface Project {
   repository: string;
   /** Leave out until a working deployment exists. The link only renders when set. */
   demo?: string;
+  /** Set when the deployment is something other than the full app. */
+  demoLabel?: string;
 }
 
 export interface PlaygroundProject {
@@ -63,7 +65,7 @@ export interface PlaygroundProject {
   stack: string[];
   /** Shown as a stamp when the work is not finished. */
   status?: string;
-  /** The one place colour is allowed: a light pigment that black type reads well on. */
+  /** Neon line around the card, the one place colour is allowed. */
   colour: string;
   visual: "muse" | "brew" | "ink" | "ather";
   repository: string;

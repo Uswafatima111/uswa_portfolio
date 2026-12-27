@@ -1,6 +1,6 @@
 # Uswa Fatima, portfolio
 
-An immersive portfolio in black ink on ivory. Only the project covers and cards carry a highlight colour. Black ink follows the visitor's hand through the page, and type turns white exactly where the ink covers it.
+An immersive portfolio in black ink on ivory. Only the project covers and cards carry colour, as a neon line around the edge. Black ink follows the visitor's hand through the page, and type turns white exactly where the ink covers it.
 
 **USWA FATIMA** (UF), Full-Stack Developer & Applied AI Engineer
 
@@ -55,7 +55,7 @@ Optional fields such as `demo` and `resume` add their link only when they have a
 ### Still to come from Uswa
 
 - [ ] Resume PDF: put it in `public/` and set `resume` in `social.ts`
-- [ ] Live demo links for PulmoLens, AMMA and Ather AI
+- [ ] Live demo links for the PulmoLens website, AMMA and Ather AI
 - [ ] Larger AMMA screenshots, straight from the phone: the current ones are only about 250 pixels wide
 - [ ] A link to the published AMMA paper, if the journal has it online
 

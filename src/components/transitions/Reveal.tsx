@@ -13,7 +13,7 @@ export function RevealObserver({ watch }: { watch?: string }) {
           observer.unobserve(entry.target);
         }
       },
-      { rootMargin: "0px 0px -12% 0px", threshold: 0.05 },
+      { rootMargin: "0px 0px -4% 0px" },
     );
     document.querySelectorAll("[data-reveal]:not([data-shown])").forEach((el) => observer.observe(el));
     return () => observer.disconnect();

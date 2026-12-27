@@ -100,8 +100,9 @@ export function SelectedWorks() {
     const offset = drag.current;
     drag.current = 0;
     if (Math.abs(offset) > 0.18) setPosition((p) => p + (Math.round(offset) || Math.sign(offset)));
-    // Let the click that follows a drag see that it was a drag.
-    setTimeout(() => (gesture.current = null), 0);
+    // The click that ends a drag arrives a few milliseconds later and has to see that it was one.
+    const ended = gesture.current;
+    setTimeout(() => gesture.current === ended && (gesture.current = null), 80);
   };
 
   return (
@@ -151,7 +152,7 @@ export function SelectedWorks() {
           <p>{project.summary}</p>
           {project.demo && (
             <a className="textlink" href={project.demo} target="_blank" rel="noreferrer">
-              Live demo<span className="sr-only"> of {project.title}</span>
+              {project.demoLabel ?? "Live demo"}<span className="sr-only"> of {project.title}</span>
             </a>
           )}
         </div>

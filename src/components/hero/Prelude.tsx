@@ -46,7 +46,7 @@ export function Prelude() {
     const run = async () => {
       const ink = await Promise.race([inkReady(), wait(INK_PATIENCE).then(() => null)]);
       const family = getComputedStyle(root).getPropertyValue("--font-bodoni").trim() || "serif";
-      await Promise.race([document.fonts.load(`italic 560 270px ${family}`, "UF"), wait(1200)]).catch(() => {});
+      await Promise.race([document.fonts.load(`italic 560 270px ${family}`, "UF"), wait(600)]).catch(() => {});
       if (cancelled) return;
       try {
         if (!ink) throw new Error("No ink layer");
@@ -75,11 +75,11 @@ export function Prelude() {
       cancelAnimationFrame(raf);
       if (cancelled) return;
       root.dataset.prelude = "reveal";
-      if (!skipped) await wait(1150);
+      if (!skipped) await wait(350);
       if (cancelled) return;
       const live = getInk();
       release();
-      await live?.drain(window.innerWidth * 0.62, window.innerHeight * 0.46, skipped ? 700 : 1300);
+      await live?.drain(window.innerWidth * 0.62, window.innerHeight * 0.46, skipped ? 600 : 850);
     };
 
     skipRef.current = () => {

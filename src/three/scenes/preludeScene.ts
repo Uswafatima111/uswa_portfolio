@@ -1,7 +1,10 @@
 import { createFullscreenTriangle, createProgram } from "@/lib/gl";
 import { PRELUDE } from "@/three/shaders/prelude";
 
-export const PRELUDE_SECONDS = 3.9;
+/** Length of the drawn sequence, and how fast it is played. */
+const SEQUENCE = 3.9;
+const PACE = 1.8;
+export const PRELUDE_SECONDS = SEQUENCE / PACE;
 
 const clamp = (v: number) => Math.min(Math.max(v, 0), 1);
 const ramp = (t: number, a: number, b: number) => {
@@ -48,7 +51,7 @@ function drawMark(family: string) {
 }
 
 export interface PreludeScene {
-  render(t: number): void;
+  render(seconds: number): void;
   dispose(): void;
 }
 
@@ -71,7 +74,8 @@ export function createPreludeScene(canvas: HTMLCanvasElement, fontFamily: string
   canvas.height = Math.round(canvas.clientHeight * dpr);
 
   return {
-    render(t) {
+    render(seconds) {
+      const t = seconds * PACE;
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.useProgram(program.handle);
       gl.uniform2f(program.u.uRes, canvas.width, canvas.height);

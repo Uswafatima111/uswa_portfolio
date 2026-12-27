@@ -1,16 +1,9 @@
-import Image from "next/image";
+import { WaterPortrait } from "./WaterPortrait";
 
 export function About() {
   return (
     <section id="about" className="about" aria-labelledby="about-title">
-      <figure className="about-portrait" data-reveal="image">
-        <Image
-          src="/images/ink-portrait.webp"
-          width={900}
-          height={1125}
-          alt="Abstract ink silhouette of a head in profile, dissolving into water."
-        />
-      </figure>
+      <WaterPortrait />
       <div className="about-body">
         <h2 id="about-title" className="about-lede" data-reveal>
           I turn curiosity into code, and ideas into things that <em>work.</em>

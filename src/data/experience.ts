@@ -11,7 +11,7 @@ export const experienceKinds: ExperienceKind[] = [
 export const experience: ExperienceEntry[] = [
   {
     kind: "Professional experience",
-    title: "Web Development Intern, Team Lead",
+    title: "Web Development Intern",
     organisation: "MR Tech Solutions",
     period: "Jul to Aug 2026",
     points: ["Developed responsive interfaces and reusable components with React, Next.js, TypeScript and Tailwind CSS."],
