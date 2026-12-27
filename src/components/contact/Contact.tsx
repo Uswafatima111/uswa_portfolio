@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useState } from "react";
 import { Magnetic } from "@/components/transitions/Magnetic";
-import { profile } from "@/data/social";
+import { profile, RESUME_NAME } from "@/data/social";
 
 export function Contact() {
   const [copied, setCopied] = useState(false);
@@ -41,7 +41,7 @@ export function Contact() {
             GitHub
           </a>
           {profile.resume && (
-            <a className="textlink" href={profile.resume} download>
+            <a className="textlink" href={profile.resume} download={RESUME_NAME}>
               Download resume
             </a>
           )}

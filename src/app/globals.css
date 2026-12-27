@@ -118,15 +118,17 @@
   .tab-water-under { fill: var(--color-ink); opacity: 0.05; }
   .tab-water-rim, .tab-water-sheen { fill: none; stroke: var(--color-ink); stroke-width: 1.2; opacity: 0.38; }
   .tab-water-sheen { stroke: #fff; stroke-width: 2; opacity: 0.95; }
-  .masthead-tabs { position: relative; display: flex; justify-content: space-between; padding-inline: calc(var(--edge) - 1rem) calc(var(--edge) + 13.5rem); }
+  .masthead-tabs { position: relative; display: flex; justify-content: space-between; padding-inline: calc(var(--edge) - 1rem) calc(var(--edge) + 19.5rem); }
   .masthead-links li { flex: 1; }
   .masthead-links a { display: grid; place-items: center; height: 3.1rem; font-size: 1rem; font-weight: 500; white-space: nowrap; transition: transform 0.5s var(--ease-ink); }
   .masthead-links a:hover, .masthead-links a[aria-current] { transform: translateY(0.35rem); }
   .masthead-links a[aria-current] { font-weight: 700; }
   @media (min-width: 821px) and (max-width: 1000px) {
     .masthead-links a { font-size: 0.9375rem; }
-    .masthead-tabs { padding-inline: 0.75rem calc(var(--edge) + 12.5rem); }
+    .masthead-tabs { padding-inline: 0.75rem calc(var(--edge) + 17.6rem); }
     .masthead-links li { flex: 1 1 auto; }
+    .masthead-social { gap: 0.35rem; }
+    .masthead-social a { padding-inline: 0.8rem; }
   }
   .textlink::after {
     content: ""; position: absolute; left: 0; right: 0; bottom: 0.2rem; height: 1px; background: currentColor;
@@ -359,6 +361,48 @@
   .stop[data-landed] .stop-mark::after { animation: splash 1.1s 0.14s var(--ease-ink); }
   @keyframes splash { from { opacity: 0.9; transform: scale(1); } to { opacity: 0; transform: scale(3.6); } }
 
+  /* ---------------------------------------------------------------- resume */
+  .page > .resume { padding-top: clamp(4.5rem, 8vw, 8rem); }
+  .unbroken { white-space: nowrap; }
+  .resume > h2 { font-size: clamp(2.5rem, 6.2vw, 6.75rem); line-height: 0.98; letter-spacing: -0.012em; }
+  .resume-machine { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 3rem clamp(2rem, 7vw, 7rem); margin-top: clamp(2.5rem, 5vw, 4.5rem); }
+  .resume-switch { --at: 0; --tall: clamp(5.5rem, 9vw, 8.5rem); position: relative; display: block; width: min(100%, calc(var(--tall) * 3.1)); height: var(--tall); border-radius: 99rem; box-shadow: inset 0 0 0 3px var(--color-ink); overflow: hidden; touch-action: pan-y; user-select: none; }
+  .resume-machine[data-on] .resume-switch { --at: 1; }
+  .resume-ink { position: absolute; inset: 0; border-radius: inherit; background: var(--color-ink); transform: translateX(calc((var(--at) - 1) * (100% - var(--tall)))); transition: transform 0.8s cubic-bezier(0.3, 1.35, 0.5, 1); clip-path: inset(0 round 99rem); }
+  .resume-knob { position: absolute; top: 0; left: 0; display: grid; place-items: center; width: var(--tall); height: var(--tall); color: var(--color-ink); transform: translateX(calc(var(--at) * (min(100cqw, var(--tall) * 3.1) - var(--tall)))); transition: transform 0.8s cubic-bezier(0.3, 1.35, 0.5, 1); }
+  .resume-knob::before { content: ""; position: absolute; inset: 0.65rem; border-radius: 47% 53% 50% 50% / 52% 48% 52% 48%; background: var(--color-paper); animation: wobble 5s linear infinite; }
+  .resume-switch[data-held] .resume-ink, .resume-switch[data-held] .resume-knob { transition: none; }
+  .resume-switch:not([data-held]):hover .resume-arrow { animation: nudge 0.9s ease-in-out infinite alternate; }
+  .resume-knob svg { position: relative; width: 38%; }
+  .resume-tick { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  .resume-arrow { transition: opacity 0.3s; }
+  .resume-machine[data-on] .resume-arrow { opacity: 0; }
+  .resume-machine[data-on] .resume-tick { stroke-dashoffset: 0; transition: stroke-dashoffset 0.45s 0.6s; }
+  .resume-word { position: absolute; top: 0; bottom: 0; display: grid; place-items: center; font: italic 560 calc(var(--tall) * 0.29) / 1 var(--font-display); font-variation-settings: "opsz" 14; white-space: nowrap; transition: opacity 0.35s; }
+  .resume-word-off { left: var(--tall); right: calc(var(--tall) * 0.25); }
+  .resume-word-on { left: calc(var(--tall) * 0.25); right: var(--tall); color: var(--color-paper); opacity: 0; }
+  .resume-machine[data-on] .resume-word-off { opacity: 0; }
+  .resume-machine[data-on] .resume-word-on { opacity: 1; transition-delay: 0.35s; }
+  .resume-side { container-type: inline-size; }
+  .resume-again { margin-top: 1.5rem; line-height: 1.55; }
+  .resume-again a { display: inline-block; padding-block: 0.35rem; font-weight: 600; text-decoration: underline; text-underline-offset: 0.3em; }
+  .resume-printer { position: relative; max-width: 26rem; width: 100%; justify-self: center; }
+  .resume-slot { position: relative; z-index: 1; display: block; height: 1.1rem; margin-inline: -1.4rem; border-radius: 1rem; background: var(--color-ink); }
+  .resume-window { overflow: hidden; height: 25rem; margin-top: -0.55rem; padding-inline: 0.9rem; margin-inline: -0.9rem; -webkit-mask-image: linear-gradient(#000 72%, transparent); mask-image: linear-gradient(#000 72%, transparent); }
+  .resume-page { display: block; width: 100%; height: auto; background: #fff; border: 1px solid rgb(11 10 9 / 0.35); box-shadow: 0 0 1rem rgb(11 10 9 / 0.22); transform: translateY(calc(2.6rem - 100%)); transition: transform 0.9s var(--ease-ink); }
+  .resume-machine[data-on] .resume-page { transform: none; animation: print 1.9s linear; }
+  /* Comes out line by line, the way a small printer feeds paper. */
+  @keyframes print {
+    0% { transform: translateY(calc(2.6rem - 100%)); }
+    16%, 21% { transform: translateY(-74%); }
+    37%, 42% { transform: translateY(-52%); }
+    58%, 63% { transform: translateY(-30%); }
+    79%, 84% { transform: translateY(-11%); }
+    100% { transform: none; }
+  }
+  @keyframes wobble { 50% { border-radius: 53% 47% 47% 53% / 47% 53% 47% 53%; } 100% { rotate: 1turn; } }
+  @keyframes nudge { to { transform: translateY(3px); } }
+
   /* --------------------------------------------------------------- contact */
   .page > .contact { padding: var(--gap-section) 0 0; }
   .ink-edge { display: block; width: 100%; height: auto; min-height: 9rem; object-fit: cover; object-position: 50% 100%; margin-bottom: -1px; }
@@ -476,7 +520,7 @@
     .masthead-menu { display: block; }
     /* The same clear glass as the tab bar, so the links never tangle with a heading behind them. */
     .masthead { padding-block: calc(0.25rem + env(safe-area-inset-top)) 0.25rem; justify-content: space-between; align-items: center; pointer-events: auto; mix-blend-mode: normal; color: var(--color-ink); background: linear-gradient(rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.05)), rgb(247 244 238 / 0.52); -webkit-backdrop-filter: blur(7px) saturate(1.3); backdrop-filter: blur(7px) saturate(1.3); border-bottom: 1px solid rgb(11 10 9 / 0.14); }
-    .masthead-social { gap: 1.35rem; order: -1; }
+    .masthead-social { gap: clamp(0.85rem, 4.6vw, 1.35rem); order: -1; }
     .works-shelf .arrow { width: 3rem; height: 3rem; }
     .works-shelf .arrow svg { width: 1.5rem; }
     .arrow-prev { left: 0.5rem; }
@@ -507,6 +551,10 @@
     .voyage { padding-block: 3rem 5rem; }
     .stop { grid-template-columns: 1fr; padding-left: 4.25rem; }
     .stop:nth-child(n) .stop-card { grid-column: 1; text-align: left; }
+    .resume-machine { grid-template-columns: 1fr; }
+    .resume-switch { --tall: clamp(5rem, 24vw, 7rem); }
+    .resume-printer { max-width: calc(100% - 2.8rem); }
+    .resume-window { height: 19rem; }
     .stop-mark { left: 1.4rem; top: 2.9rem; }
     .voyage-ink { stroke-width: 9; }
     .contact-mail { font-size: clamp(2.3rem, 12.2vw, 5rem); }

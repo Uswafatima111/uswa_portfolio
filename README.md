@@ -14,7 +14,8 @@ An immersive, strictly monochrome portfolio in black ink on ivory. Black ink fol
 - **Selected Works.** A 3D shelf of books you can drag, step through and open.
 - **The Playground.** Smaller projects as blocks you can throw and turn over.
 - **Case studies.** One page per project, with an interactive map from technology to architecture.
-- **Experience and research.** A river of ink you sail down in a paper boat; each stop comes ashore as you reach it.
+- **Experience.** A river of ink you sail down in a paper boat; each stop comes ashore as you reach it.
+- **Resume switch.** Slide it over and the resume prints out of a slot and downloads.
 - **Skills.** Choose a skill to see which projects use it. No invented percentages.
 - **Smooth on slower devices.** The site measures its own frame rate (`src/lib/pace.ts`) and lowers the effects' resolution step by step when frames stay slow.
 - **Fallbacks.** The content works without WebGL, without JavaScript, and with reduced motion.
@@ -58,7 +59,6 @@ Optional fields such as `demo` and `resume` add their link only when they have a
 
 ### Still to come from Uswa
 
-- [ ] Resume PDF: put it in `public/` and set `resume` in `social.ts`
 - [ ] Live demo links for the PulmoLens website, AMMA and Ather AI
 - [ ] Larger AMMA screenshots, straight from the phone: the current ones are only about 250 pixels wide
 - [ ] A link to the published AMMA paper, if the journal has it online

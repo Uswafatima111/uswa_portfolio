@@ -5,7 +5,7 @@ export function Experience() {
   return (
     <section id="experience" className="experience" aria-labelledby="experience-title">
       <h2 id="experience-title" data-reveal>
-        Experience <em>&amp;</em> research
+        Experience
       </h2>
       <Voyage>
         <ol className="stops">

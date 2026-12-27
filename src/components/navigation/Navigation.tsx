@@ -3,7 +3,7 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { InkLink } from "@/components/transitions/InkLink";
-import { profile } from "@/data/social";
+import { profile, RESUME_NAME } from "@/data/social";
 import { TabWater } from "./TabWater";
 
 const LINKS = [
@@ -69,6 +69,13 @@ export function Navigation() {
           GitHub
         </a>
       </li>
+      {profile.resume && (
+        <li>
+          <a href={profile.resume} download={RESUME_NAME}>
+            Resume<span className="sr-only">, download PDF</span>
+          </a>
+        </li>
+      )}
     </ul>
   );
 
