@@ -7,7 +7,7 @@ const INTERACTIVE = "a, button, [role='button'], body [data-cursor]";
 /** What the cursor is called when it has nothing else to say. */
 const NAME = "lil";
 
-/** The nib: a drop of ink that carries its name. It opens wider over anything that responds. */
+/** The nib: a ring that carries its name. It closes in, without the name, over links and buttons. */
 export function Cursor() {
   const ref = useRef<HTMLDivElement>(null);
   const labelRef = useRef<HTMLSpanElement>(null);
