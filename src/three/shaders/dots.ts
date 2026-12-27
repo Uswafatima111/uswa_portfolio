@@ -42,7 +42,9 @@ uniform vec2 uView;
 uniform float uSize;
 out float vSize;
 void main() {
-  vSize = uSize * (0.8 + 0.4 * fract(aDot.x * 12.9898 + aDot.y * 78.233));
+  // Fine specks in flight that swell and close up once home, so the settled name reads as solid black.
+  float home = 1.0 - smoothstep(0.0, 14.0, distance(aPos.xy, aDot.xy));
+  vSize = uSize * mix(1.12, 1.66, home) * (0.8 + 0.4 * fract(aDot.x * 12.9898 + aDot.y * 78.233));
   gl_PointSize = vSize + 1.0;
   gl_Position = vec4(aPos.xy / uView * vec2(2.0, -2.0) + vec2(-1.0, 1.0), 0.0, 1.0);
 }`;
@@ -54,7 +56,7 @@ out vec4 o;
 void main() {
   float r = length(gl_PointCoord - 0.5) * (vSize + 1.0);
   float a = clamp(vSize * 0.5 + 0.5 - r, 0.0, 1.0);
-  o = vec4(vec3(0.043, 0.039, 0.035) * a, a);
+  o = vec4(vec3(0.02, 0.018, 0.016) * a, a);
 }`;
 
 /** Stands in while only the step above runs. */

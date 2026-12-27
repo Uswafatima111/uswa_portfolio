@@ -14,14 +14,16 @@ const ease = (v: number) => {
 };
 
 /**
- * The body of water behind the tabs. It pours in from left to right, keeps a
+ * The sheet of liquid glass behind the tabs. It pours in from left to right, keeps a
  * slow swell along its lower edge, and gathers under the tab in use. Hovering
  * pulls the swell across and stirs the surface.
  */
 export function TabWater({ list, current }: { list: RefObject<HTMLUListElement | null>; current: string | null }) {
+  const glass = useRef<HTMLDivElement>(null);
   const body = useRef<SVGPathElement>(null);
   const under = useRef<SVGPathElement>(null);
   const sheen = useRef<SVGPathElement>(null);
+  const rim = useRef<SVGPathElement>(null);
   const active = useRef(current);
   const redraw = useRef(() => {});
 
@@ -74,8 +76,11 @@ export function TabWater({ list, current }: { list: RefObject<HTMLUListElement |
       const front = ease((now - pouredAt) / POUR_MS) * (width + 240);
       const line = edge(now, front, 0, 0);
       const right = width + STEP * 2;
-      body.current?.setAttribute("d", `M0 -2L${line}L${right} -2Z`);
-      sheen.current?.setAttribute("d", `M${edge(now, front, 0, -5)}`);
+      const shape = `M0 -2L${line}L${right} -2Z`;
+      body.current?.setAttribute("d", shape);
+      if (glass.current) glass.current.style.clipPath = `path("${shape}")`;
+      rim.current?.setAttribute("d", `M${line}`);
+      sheen.current?.setAttribute("d", `M${edge(now, front, 0, -2.5)}`);
       under.current?.setAttribute("d", `M0 -2L${edge(now, front, 2.4, 6)}L${right} -2Z`);
     };
 
@@ -148,10 +153,19 @@ export function TabWater({ list, current }: { list: RefObject<HTMLUListElement |
   }, [list]);
 
   return (
-    <svg className="tab-water" aria-hidden="true">
-      <path ref={under} className="tab-water-under" />
-      <path ref={body} />
-      <path ref={sheen} className="tab-water-sheen" />
-    </svg>
+    <>
+      <div ref={glass} className="tab-glass" aria-hidden="true" />
+      <svg className="tab-water" aria-hidden="true">
+        <linearGradient id="tab-shine" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" stopColor="#fff" stopOpacity="0.75" />
+          <stop offset="0.4" stopColor="#fff" stopOpacity="0.08" />
+          <stop offset="1" stopColor="#fff" stopOpacity="0.4" />
+        </linearGradient>
+        <path ref={under} className="tab-water-under" />
+        <path ref={body} fill="url(#tab-shine)" />
+        <path ref={rim} className="tab-water-rim" />
+        <path ref={sheen} className="tab-water-sheen" />
+      </svg>
+    </>
   );
 }

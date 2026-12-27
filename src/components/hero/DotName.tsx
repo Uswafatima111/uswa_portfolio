@@ -93,7 +93,7 @@ function createDots(canvas: HTMLCanvasElement) {
       [view.w, view.h] = [stage.width, stage.height];
       canvas.width = Math.round(view.w * dpr);
       canvas.height = Math.round(view.h * dpr);
-      size = gap * 1.12 * dpr;
+      size = gap * dpr;
       reach = small ? 46 : Math.min(Math.max(view.w * 0.055, 60), 100);
       count = homes.length / 2;
       const layout = new Float32Array(count * FLOATS);
