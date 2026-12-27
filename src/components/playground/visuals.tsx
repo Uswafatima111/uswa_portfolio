@@ -14,7 +14,7 @@ function Cup() {
   return (
     <svg viewBox="0 0 320 320" className="visual-cup" aria-hidden="true" fill="none" stroke="currentColor">
       {rings.map((i) => (
-        <ellipse key={i} cx="150" cy={134 + i * 9} rx={92 - Math.pow(i / 14, 2.6) * 44} ry={25 - Math.pow(i / 14, 2) * 11} strokeWidth={1.1 + i * 0.1} />
+        <ellipse key={i} cx="150" cy={134 + i * 9} rx={(92 - Math.pow(i / 14, 2.6) * 44).toFixed(2)} ry={(25 - Math.pow(i / 14, 2) * 11).toFixed(2)} strokeWidth={1.1 + i * 0.1} />
       ))}
       <ellipse cx="150" cy="134" rx="78" ry="19" fill="currentColor" />
       <path d="M241 152c44-10 56 62-22 66" strokeWidth="7" strokeLinecap="round" />

@@ -34,6 +34,8 @@ npm run typecheck
 npm run build      # static site in out/
 ```
 
+The Network address that `npm run dev` prints also works, for opening the site on a phone. If your network changes, restart the command.
+
 `npm start` does not apply, because the build is static. To preview `out/`, use any static file server.
 
 ## Update the content

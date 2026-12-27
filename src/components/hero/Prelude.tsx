@@ -5,6 +5,9 @@ import { getInk, inkReady, wait } from "@/lib/ink";
 import { PRELUDE_KEY } from "@/lib/prelude";
 import { createPreludeScene, PRELUDE_SECONDS } from "@/three/scenes/preludeScene";
 
+/** Longest wait for the ink layer before the page opens without an intro. */
+const INK_PATIENCE = 2500;
+
 /**
  * Water droplet, black orb, UF, then the liquid takes the whole screen. At
  * that moment the ink layer takes over: the hero underneath reads as ivory on
@@ -38,8 +41,10 @@ export function Prelude() {
     let skipped = false;
     let finish = () => {};
 
+    let covered = false;
+
     const run = async () => {
-      const ink = await inkReady();
+      const ink = await Promise.race([inkReady(), wait(INK_PATIENCE).then(() => null)]);
       const family = getComputedStyle(root).getPropertyValue("--font-bodoni").trim() || "serif";
       await Promise.race([document.fonts.load(`italic 560 270px ${family}`, "UF"), wait(1200)]).catch(() => {});
       if (cancelled) return;
@@ -51,8 +56,11 @@ export function Prelude() {
         return;
       }
       ink.cover();
+      covered = true;
       await new Promise<void>((resolve) => {
         finish = resolve;
+        // The page must open even if the browser stops handing out frames.
+        setTimeout(resolve, (PRELUDE_SECONDS + 2) * 1000);
         let start = 0;
         const frame = (now: number) => {
           start ||= now;
@@ -75,6 +83,11 @@ export function Prelude() {
     };
 
     skipRef.current = () => {
+      if (!covered) {
+        cancelled = true;
+        release();
+        return;
+      }
       skipped = true;
       finish();
     };

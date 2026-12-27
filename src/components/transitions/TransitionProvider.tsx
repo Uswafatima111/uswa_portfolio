@@ -38,6 +38,11 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
     [router],
   );
 
+  // Tells the inline script in the head that the app has started.
+  useEffect(() => {
+    document.documentElement.dataset.live = "";
+  }, []);
+
   useEffect(() => {
     if (!pending.current) return;
     pending.current = null;
