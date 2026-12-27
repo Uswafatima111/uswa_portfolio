@@ -1,9 +1,27 @@
-export default function Page() {
+import { About } from "@/components/about/About";
+import { Contact } from "@/components/contact/Contact";
+import { Experience } from "@/components/experience/Experience";
+import { Hero } from "@/components/hero/Hero";
+import { Prelude } from "@/components/hero/Prelude";
+import { Playground } from "@/components/playground/Playground";
+import { SelectedWorks } from "@/components/projects/SelectedWorks";
+import { Skills } from "@/components/skills/Skills";
+import { RevealObserver } from "@/components/transitions/Reveal";
+
+export default function Home() {
   return (
-    <main className="page p-20">
-      <h1 className="text-[15vw] leading-[0.86]">USWA<br />FATIMA</h1>
-      <p className="mt-10 max-w-lg text-lg">I enjoy turning ideas into functional solutions and creating digital experiences that combine thoughtful design with solid engineering.</p>
-      <div style={{ height: 1500 }} />
-    </main>
+    <>
+      <Prelude />
+      <main className="page" id="main">
+        <Hero />
+        <About />
+        <SelectedWorks />
+        <Playground />
+        <Skills />
+        <Experience />
+        <Contact />
+        <RevealObserver />
+      </main>
+    </>
   );
 }

@@ -15,6 +15,12 @@ export function setInk(next: InkEngine | null) {
   waiting.clear();
 }
 
+/** The layer is restarting. Hold new callers until it reports back. */
+export function resetInk() {
+  engine = null;
+  settled = false;
+}
+
 export const getInk = () => engine;
 
 /** Resolves once the layer has either started or given up. */

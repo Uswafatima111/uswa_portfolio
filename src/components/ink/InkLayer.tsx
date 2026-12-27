@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { prefersReducedMotion, setInk } from "@/lib/ink";
+import { prefersReducedMotion, resetInk, setInk } from "@/lib/ink";
 import { InkEngine } from "@/three/simulations/inkEngine";
 
 /**
@@ -89,7 +89,7 @@ export function InkLayer() {
       controller.abort();
       observer.disconnect();
       clearTimeout(timer);
-      setInk(null);
+      resetInk();
       engine.dispose();
     };
   }, [mode]);
