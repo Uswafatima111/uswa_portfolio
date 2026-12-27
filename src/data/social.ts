@@ -13,5 +13,11 @@ export const profile = {
 /** What the file is called once a visitor has saved it. */
 export const RESUME_NAME = "Uswa-Fatima-Resume.pdf";
 
-/** Public address of the site. Set NEXT_PUBLIC_SITE_URL once it is deployed. */
-export const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+/**
+ * Public address of the site. NEXT_PUBLIC_SITE_URL wins when set; otherwise Vercel
+ * supplies the production domain at build time, without the "https://".
+ */
+const vercelDomain = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+export const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  (vercelDomain ? `https://${vercelDomain}` : "http://localhost:3000");

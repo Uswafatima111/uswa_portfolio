@@ -75,10 +75,10 @@ It protects performance by stopping its loop when the ink has settled, pausing i
 
 The build is a folder of static files.
 
-- **Vercel Hobby.** Import the repository and keep the defaults. The plan is free and for personal, non-commercial use.
+- **Vercel Hobby.** Import the repository and keep the defaults. The plan is free and for personal, non-commercial use. Every push to `main` then updates the live site.
 - **Cloudflare Pages or Netlify.** Build command `npm run build`, output directory `out`.
 
-Set `NEXT_PUBLIC_SITE_URL` to the final address, such as `https://example.vercel.app`, so the sitemap and share previews use it.
+The sitemap and share previews need the final address. Vercel supplies it during the build. On another host, set `NEXT_PUBLIC_SITE_URL`, such as `https://example.com`.
 
 ## Structure
 
