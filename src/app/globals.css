@@ -185,9 +185,9 @@
   .page > .works { position: relative; padding-top: var(--gap-section); padding-inline: 0; }
   .works-title { font-size: clamp(3.2rem, min(11.5vw, 19svh), 12.5rem); line-height: 0.9; letter-spacing: -0.02em; text-align: center; }
   .works-stage { position: relative; height: clamp(24rem, 60svh, 46rem); margin-top: -1vw; touch-action: pan-y; user-select: none; }
-  .works-stage > div { opacity: 0; transition: opacity 1.2s; }
+  .works-stage > div { position: absolute !important; inset: -20% 0; height: 140% !important; opacity: 0; transition: opacity 1.2s; }
   .works-stage[data-ready] > div { opacity: 1; }
-  .works-panel { display: flex; justify-content: space-between; align-items: end; gap: 2rem; padding-inline: var(--rail) var(--edge); transition: opacity 0.5s; }
+  .works-panel { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: end; gap: 2rem; padding-inline: var(--rail) var(--edge); transition: opacity 0.5s; }
   .works-panel[data-open] { opacity: 0; }
   .works-caption { max-width: 35rem; min-height: 7.5rem; }
   .works-caption h3 { font-size: clamp(1.9rem, 3vw, 3rem); line-height: 1.1; animation: settle 0.8s var(--ease-ink); }
@@ -371,7 +371,7 @@
   .measures-track { position: relative; background: repeating-linear-gradient(90deg, rgb(11 10 9 / 0.22) 0 1px, transparent 1px 25%); border-right: 1px solid rgb(11 10 9 / 0.22); }
   .measures-range { position: absolute; top: 50%; height: 1.5px; background: currentColor; }
   .measures-dot { position: absolute; top: 50%; width: 11px; height: 11px; margin: -5px; border-radius: 50%; background: currentColor; }
-  .measures .measures-num { padding: 0.42rem 0 0.42rem 1.5rem; text-align: right; font-variant-numeric: tabular-nums; }
+  .measures .measures-num { padding: 0.42rem 0 0.42rem 2.25rem; text-align: right; font-variant-numeric: tabular-nums; }
 
   .case-close { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3rem clamp(2rem, 7vw, 7rem); padding-top: clamp(5rem, 9vw, 9rem) !important; }
   .case-close li { padding-block: 0.95rem; border-top: 1px solid; font-size: 1.0625rem; line-height: 1.55; }
@@ -400,17 +400,17 @@
     .masthead-menu { display: block; }
     .masthead { padding-block: 0.9rem; }
     /* The signature moves to the lower edge, clear of the text column. */
-    .signature { left: auto; right: 0.6rem; top: auto; bottom: max(0.75rem, env(safe-area-inset-bottom)); transform: none; font-size: 1.9rem; }
+    .signature { left: auto; right: 0.6rem; top: auto; bottom: max(0.75rem, env(safe-area-inset-bottom)); transform: none; right: 0.2rem; font-size: 1.55rem; }
     .hero { justify-content: space-between; padding-top: 5.5rem; }
     .hero-title { margin-top: auto; }
-    .hero-line { font-size: 25.2vw; }
+    .hero-line { font-size: 23.6vw; }
     .hero-line-2 { justify-self: start; }
     .hero-of { font-size: 1.75rem; }
     .hero-foot { grid-template-columns: 1fr; gap: 1.25rem; }
     .hero-foot, .hero-actions { padding-right: 0; }
     .page > .about { grid-template-columns: 1fr; }
     .about-portrait { margin-inline: -1.25rem; }
-    .works-stage { height: 64svh; margin-top: 0; }
+    .works-stage { height: 60svh; margin-top: 1rem; }
     .works-panel { flex-direction: column; align-items: stretch; gap: 1.25rem; }
     .works-caption { min-height: 9.5rem; }
     .works-controls .button { margin-left: auto; }

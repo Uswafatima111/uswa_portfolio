@@ -12,6 +12,10 @@ const H = 2.76;
 const DEPTH = 0.3;
 const BOARD = 0.045;
 
+/** The canvas is taller than its section (see .works-stage in globals.css), so an open book is never cropped. */
+const BLEED = 1.4;
+const FOV = (2 * Math.atan(Math.tan((17 * Math.PI) / 180) * BLEED) * 180) / Math.PI;
+
 type Drawer = (ctx: CanvasRenderingContext2D, w: number, h: number) => void;
 
 function makeTexture(width: number, height: number, draw: Drawer) {
@@ -119,7 +123,7 @@ function Book({ project, index, count, position, drag, opening, onSelect, edges,
     g.position.set(
       Math.sin(theta) * spread + pull * 0.72 + Math.sign(turn) * others * 1.2,
       Math.sin(t * 0.8) * 0.055 * (1 - pull) + 0.08,
-      (Math.cos(theta) - 1) * 1.45 + pull * 0.75 - others * 1.2,
+      (Math.cos(theta) - 1) * 1.45 + pull * 0.5 - others * 1.2,
     );
     const tilt = focus * (1 - pull);
     g.rotation.set(
@@ -200,7 +204,7 @@ function Fit() {
   const { camera, size } = useThree();
   useEffect(() => {
     const cam = camera as THREE.PerspectiveCamera;
-    const aspect = size.width / size.height;
+    const aspect = (size.width / size.height) * BLEED;
     // Step back on narrow screens so the focused book always fits.
     cam.position.set(0, 0.12, aspect < 0.8 ? 6.3 + (0.8 - aspect) * 4.4 : 6.1);
     cam.lookAt(0, -0.04, 0);
@@ -230,7 +234,7 @@ export default function BookStage(props: StageProps) {
       dpr={[1, 1.75]}
       flat
       frameloop={running ? "always" : "never"}
-      camera={{ fov: 34, near: 0.1, far: 40 }}
+      camera={{ fov: FOV, near: 0.1, far: 40 }}
       gl={{ alpha: true, antialias: true, powerPreference: "high-performance" }}
       onCreated={onReady}
       aria-hidden="true"

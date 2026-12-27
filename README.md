@@ -1,1 +1,92 @@
-# uswa_portfolio
+# Uswa Fatima, portfolio
+
+An immersive, strictly monochrome portfolio. Black ink follows the visitor's hand through the page, and type turns white exactly where the ink covers it.
+
+**USWA FATIMA** (UF), Full-Stack Developer & Applied AI Engineer
+
+## What is inside
+
+- **Ink prelude.** A water droplet becomes a black liquid orb, UF rises through it, and the ink takes the screen and drains to reveal the site. It lasts about six seconds, can be skipped, and plays once per session.
+- **Living ink.** A real-time GPU fluid simulation driven by mouse or touch.
+- **Text inversion.** The ink is the mask, so inversion follows its exact edge.
+- **Selected Works.** A 3D shelf of books you can drag, step through and open.
+- **The Playground.** Smaller projects as blocks you can throw and turn over.
+- **Case studies.** One page per project, with an interactive map from technology to architecture.
+- **Skills.** Choose a skill to see which projects use it. No invented percentages.
+- **Fallbacks.** The content works without WebGL, without JavaScript, and with reduced motion.
+
+## Technology
+
+Next.js (static export), React, TypeScript, Tailwind CSS, Three.js with React Three Fiber, GSAP, and WebGL2 with GLSL.
+
+Three things from the original plan were left out on purpose. `@react-three/drei` and Framer Motion were not needed, so visitors do not download them. The ink and prelude use WebGL directly instead of Three.js, so Three.js loads only when the 3D shelf is near.
+
+Everything is free. There are no API keys, paid services or external requests at runtime. Bodoni Moda and Instrument Sans are self-hosted under the SIL Open Font License. GSAP uses its own no-charge licence.
+
+## Run it
+
+Requires Node.js 20.9 or later.
+
+```bash
+npm install
+npm run dev        # http://localhost:3000
+npm run typecheck
+npm run build      # static site in out/
+```
+
+`npm start` does not apply, because the build is static. To preview `out/`, use any static file server.
+
+## Update the content
+
+Everything lives in `src/data`:
+
+| File | Holds |
+| --- | --- |
+| `social.ts` | Email, links, intro, resume path |
+| `projects.ts` | Featured projects and their case studies |
+| `playground.ts` | Playground blocks. Add an entry and it appears |
+| `skills.ts` | Skills, their areas and the projects that use them |
+| `experience.ts` | Experience, awards, certifications, education |
+
+Optional fields such as `demo` and `resume` add their link only when they have a value, so there are no dead buttons. Please only add facts that can be verified.
+
+### Still to come from Uswa
+
+- [ ] Resume PDF: put it in `public/` and set `resume` in `social.ts`
+- [ ] Which email address to show: the site uses the one on the resume
+- [ ] Live demo links for PulmoLens, MARIS and AMMA
+- [ ] Screenshots of AMMA
+- [ ] Publications, if there are any
+
+## How the ink works
+
+`src/three/simulations/inkEngine.ts` solves a small 2D fluid on the GPU: advection, vorticity, pressure projection, pigment, and a separate wave field for ripples. There is one simulation for the whole site.
+
+The result is drawn to a single fixed canvas with `mix-blend-mode: difference`. Where there is no ink the canvas is black, which changes nothing. Where there is ink it is ivory, which turns ivory paper black and black type ivory. The browser composites it over the live page, so it cannot drift out of step with scrolling or resizing. In the dark contact section the same rule makes the ink read as light.
+
+It protects performance by stopping its loop when the ink has settled, pausing in hidden tabs, starting at a lower resolution on touch devices, and stepping down in quality if frames stay slow.
+
+## Deploy for free
+
+The build is a folder of static files.
+
+- **Vercel Hobby.** Import the repository and keep the defaults. The plan is free and for personal, non-commercial use.
+- **Cloudflare Pages or Netlify.** Build command `npm run build`, output directory `out`.
+
+Set `NEXT_PUBLIC_SITE_URL` to the final address, such as `https://example.vercel.app`, so the sitemap and share previews use it.
+
+## Structure
+
+```
+src/
+  app/          routes, metadata, global styles
+  components/   one folder per section, plus ink, cursor, transitions
+  data/         all content
+  lib/          ink handle, WebGL helpers, cover art
+  three/        simulations, scenes, shaders
+  types/        content types
+```
+
+## Credits
+
+The chest X-ray comes from the public NIH ChestX-ray14 dataset, by way of the PulmoLens repository. MARIS was built by Team Latte Logic for Smart India Hackathon 2026. AMMA is a team project.

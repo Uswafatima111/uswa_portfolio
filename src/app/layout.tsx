@@ -39,7 +39,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         </a>
         <TransitionProvider>
           <Navigation />
-          <Signature />
+          <aside aria-label="Signature">
+            <Signature />
+          </aside>
           {children}
           <Footer />
         </TransitionProvider>

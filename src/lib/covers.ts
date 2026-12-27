@@ -67,11 +67,11 @@ function pulmolens(ctx: CanvasRenderingContext2D, w: number, h: number) {
   const lung = (x: number, y: number, side: number) => {
     const u = (x - 0.5) * side;
     const v = (y - cy) / 0.4;
-    const width = 0.125 + 0.05 * Math.tanh((v + 0.35) * 2.2);
-    const centre = 0.185 + 0.035 * Math.tanh((v + 0.3) * 1.8);
+    const width = 0.142 + 0.03 * Math.tanh((v + 0.35) * 2);
+    const centre = 0.196 + 0.018 * Math.tanh((v + 0.3) * 1.8);
     const base = v > 0 ? v * (1 + 0.55 * (0.2 - u)) : v;
     const heart = side > 0 ? 0.42 * Math.exp(-((u - 0.055) ** 2) / 0.0022 - (v - 0.32) ** 2 / 0.09) : 0;
-    return 1 - Math.pow(Math.pow(Math.abs((u - centre) / width), 2.5) + Math.pow(Math.abs(base), 2.7), 1 / 2.6) - heart;
+    return 1 - Math.pow(Math.pow(Math.abs((u - centre) / width), 2.1) + Math.pow(Math.abs(base), 2.7), 1 / 2.6) - heart;
   };
   const field: Field = (x, y) => {
     const n = noise(x * 5, y * 5) - 0.5;
