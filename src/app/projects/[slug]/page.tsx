@@ -98,7 +98,7 @@ export default async function CaseStudy({ params }: Props) {
       {project.figures.length > 0 && (
         <section className="case-figures" aria-label="Images">
           {project.figures.map((f) => (
-            <figure key={f.src} data-reveal data-wide={f.width / f.height > 1.2 || undefined}>
+            <figure key={f.src} data-reveal data-full={f.full || undefined} data-phone={f.width / f.height < 0.7 || undefined}>
               <Image src={f.src} alt={f.alt} width={f.width} height={f.height} loading="lazy" />
               <figcaption>{f.caption}</figcaption>
             </figure>

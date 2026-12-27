@@ -40,6 +40,7 @@ export const projects: Project[] = [
       { title: "A model that describes itself", body: "The exported file carries its own label order, image size and normalisation. Inference checks them before loading the weights." },
     ],
     figures: [
+      { src: "/images/pulmolens-result.webp", width: 1232, height: 556, full: true, alt: "PulmoLens result screen with a chest X-ray on the left and the same X-ray with a Grad-CAM overlay on the right, brightest over the lower centre of the chest.", caption: "A result in the app: the source image beside the Grad-CAM for the hernia label. The app shows this overlay in colour. Here it is redrawn in greyscale, and brighter areas had more influence on the score." },
       { src: "/images/pulmolens-xray.webp", width: 640, height: 639, alt: "Frontal chest X-ray in greyscale, with a pacemaker visible in the upper chest.", caption: "Input. A cardiomegaly example from the public NIH ChestX-ray14 dataset." },
       { src: "/images/pulmolens-gradcam.webp", width: 640, height: 640, alt: "Heatmap with one bright region over the centre of the chest, around the heart.", caption: "Grad-CAM for the same image. Brighter areas had more influence on the cardiomegaly score. Shown here in greyscale." },
       { src: "/images/pulmolens-home.webp", width: 1440, height: 900, alt: "PulmoLens landing screen with the headline A clearer view of chest imaging.", caption: "The landing screen, reproduced in greyscale." },
@@ -121,6 +122,7 @@ export const projects: Project[] = [
     ],
     figures: [
       { src: "/images/maris-home.webp", width: 1440, height: 900, alt: "MARIS landing screen reading Detect. Trace. Protect. beside a radar sweep.", caption: "The MARIS interface, reproduced in greyscale." },
+      { src: "/images/maris-investigation.webp", width: 798, height: 499, alt: "MARIS incident analysis section titled Maritime Investigation, below a line drawing of a cargo ship.", caption: "The start of an incident analysis: spill detection, drift and probable source." },
     ],
     challenges: [
       { title: "Working backwards", body: "A forward simulation has one start and one path. A backward one has to express uncertainty, so the result is an origin zone and a time window, not a single point." },
@@ -170,7 +172,10 @@ export const projects: Project[] = [
       { title: "Answers with sources", body: "The assistant only returns passages it can cite. Urgent questions are sent to emergency guidance before anything else is considered." },
       { title: "Care that is assigned", body: "A health worker can only reach the mothers in their care, and access moves when an assignment changes." },
     ],
-    figures: [],
+    figures: [
+      { src: "/images/amma-mother.webp", width: 241, height: 449, alt: "AMMA mother profile showing 28 weeks, low risk, blood pressure, weight and haemoglobin, with links to a health check, the next antenatal visit and emergency help.", caption: "A mother's profile, with her risk level and latest vitals. The people shown are sample data." },
+      { src: "/images/amma-worker.webp", width: 263, height: 446, alt: "AMMA health worker dashboard with counts of mothers by risk level, a register button and a list of mothers who need attention today.", caption: "The ASHA worker's dashboard, which puts the mothers who need attention first. The interface was built by teammates." },
+    ],
     challenges: [
       { title: "Safety over cleverness", body: "The team agreed that clinical risk must never come from a language model. The engine is deterministic, and missing or implausible readings are reported instead of being scored." },
       { title: "Privacy in the rules, not the screens", body: "Access is enforced in Firestore's security rules, so a mistake in the interface cannot expose someone else's record." },

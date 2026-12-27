@@ -53,9 +53,8 @@ Optional fields such as `demo` and `resume` add their link only when they have a
 ### Still to come from Uswa
 
 - [ ] Resume PDF: put it in `public/` and set `resume` in `social.ts`
-- [ ] Which email address to show: the site uses the one on the resume
 - [ ] Live demo links for PulmoLens, MARIS and AMMA
-- [ ] Screenshots of AMMA
+- [ ] Larger AMMA screenshots, straight from the phone: the current ones are only about 250 pixels wide
 - [ ] Publications, if there are any
 
 ## How the ink works

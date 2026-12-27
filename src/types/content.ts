@@ -20,6 +20,8 @@ export interface Figure {
   caption: string;
   width: number;
   height: number;
+  /** Spans both columns of the figure grid. */
+  full?: boolean;
 }
 
 export interface Measure {
