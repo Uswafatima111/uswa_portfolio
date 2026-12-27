@@ -169,7 +169,7 @@ export function InkBust() {
 
     const frame = (now: number) => {
       raf = visible ? requestAnimationFrame(frame) : 0;
-      const dt = Math.min((now - last) / 1000, 0.05);
+      const dt = Math.min((now - last) / 1000, 0.25);
       last = now;
       time += dt;
       // A slow sway, a quicker small one on top, and a glance towards the pointer.
