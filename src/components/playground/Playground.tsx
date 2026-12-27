@@ -116,8 +116,7 @@ function Block({ project, index }: { project: PlaygroundProject; index: number }
       ref={ref}
       className="block"
       data-turned={turned || undefined}
-      data-tone={index % 2 ? "ink" : "paper"}
-      style={{ "--r": `${pose.r}deg`, "--rest": `${pose.y}px`, "--lean": `${pose.lean}deg`, "--i": index } as CSSProperties}
+      style={{ "--r": `${pose.r}deg`, "--rest": `${pose.y}px`, "--lean": `${pose.lean}deg`, "--i": index, "--colour": project.colour } as CSSProperties}
       onPointerDown={onDown}
       onPointerMove={onMove}
       onPointerUp={onUp}

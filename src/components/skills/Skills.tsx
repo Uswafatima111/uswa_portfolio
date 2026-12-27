@@ -113,9 +113,7 @@ export function Skills() {
         <div className="skills-projects">
           <p aria-live="polite">
             {focused
-              ? focused.projects.length
-                ? `${focused.name} is used in`
-                : `${focused.name} is in the toolkit. No public project here uses it yet.`
+              ? `${focused.name} is used in`
               : category
                 ? `${category} shows up in`
                 : "Choose a skill to see where it was used."}

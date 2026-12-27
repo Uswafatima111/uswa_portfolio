@@ -2,11 +2,8 @@ import type { ExperienceEntry, ExperienceKind } from "@/types/content";
 
 export const experienceKinds: ExperienceKind[] = [
   "Professional experience",
-  "Leadership",
   "Research",
   "Publications",
-  "Awards",
-  "Certifications",
   "Education",
 ];
 
@@ -27,11 +24,14 @@ export const experience: ExperienceEntry[] = [
     points: ["Built and improved web interfaces through hands-on projects in HTML, CSS and JavaScript."],
   },
   {
-    kind: "Leadership",
-    title: "Led a three-person development team",
-    organisation: "MR Mall, at MR Tech Solutions",
-    period: "2026",
-    points: ["Coordinated frontend development and implementation."],
+    kind: "Research",
+    title: "AMMA: Maternal Health Management and Risk Classification System using Rule-based AI Decision Trees for ASHA Workers",
+    organisation: "International Journal of Engineering, Science, Technology and Management, Volume 1, Issue 02, from page 42",
+    period: "Apr to Jun 2026",
+    points: [
+      "Third author, with Aysha Tahoor, Munazza Husna and Sayed Nooreain Peerzade.",
+      "Presents the design and working prototype: an explainable risk engine, kept apart from a retrieval-grounded assistant. The rules have not been clinically validated.",
+    ],
   },
   {
     kind: "Research",
@@ -40,9 +40,6 @@ export const experience: ExperienceEntry[] = [
     period: "2026",
     points: ["Fine-tuned DenseNet121 on NIH ChestX-ray14, with patient-level splits and a held-out test set."],
   },
-  { kind: "Awards", title: "Finalist, Smart India Hackathon 2026", organisation: "MARIS, with Team Latte Logic", period: "2026" },
-  { kind: "Certifications", title: "Green Skills and Applied AI for Climate Action", organisation: "1M1B" },
-  { kind: "Certifications", title: "Cybersecurity Internship Certificate", organisation: "Acmegrade" },
   {
     kind: "Education",
     title: "B.E. in Computer Science",

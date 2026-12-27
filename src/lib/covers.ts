@@ -1,10 +1,10 @@
 import type { ProjectSlug } from "@/types/content";
 
-/** Procedural, monochrome cover art. The same drawings dress the 3D books and the case-study heroes. */
+/** Procedural cover art in ink, with one highlight colour for the title band and spine of each book. The same drawings dress the 3D books and the case-study heroes. */
 
 const INK = "#0b0a09";
 const PAPER = "#f2eee6";
-const SILVER = "#c4bfb5";
+const SILVER = "#d6d1c7";
 
 type Field = (x: number, y: number) => number;
 
@@ -190,13 +190,13 @@ function amma(ctx: CanvasRenderingContext2D, w: number, h: number) {
   ctx.fill();
 }
 
-const ART: Record<ProjectSlug, { draw: typeof pulmolens; text: string; ground: string }> = {
-  pulmolens: { draw: pulmolens, text: PAPER, ground: INK },
-  maris: { draw: maris, text: INK, ground: PAPER },
-  amma: { draw: amma, text: INK, ground: SILVER },
+const ART: Record<ProjectSlug, { draw: typeof pulmolens; colour: string }> = {
+  pulmolens: { draw: pulmolens, colour: "#f3bb3f" },
+  maris: { draw: maris, colour: "#7dbdb0" },
+  amma: { draw: amma, colour: "#f0917a" },
 };
 
-export const coverTone = (slug: ProjectSlug) => ({ text: ART[slug].text, ground: ART[slug].ground });
+export const coverColour = (slug: ProjectSlug) => ART[slug].colour;
 
 export function drawArt(ctx: CanvasRenderingContext2D, slug: ProjectSlug, w: number, h: number) {
   ctx.save();
@@ -215,17 +215,25 @@ function fitText(ctx: CanvasRenderingContext2D, text: string, max: number, size:
   return px;
 }
 
+/** Bodoni's hairlines vanish at book size and at an angle, so titles get a heavier cut and a thin outline. */
+function sturdyText(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, px: number) {
+  ctx.strokeStyle = ctx.fillStyle;
+  ctx.lineWidth = px * 0.028;
+  ctx.lineJoin = "round";
+  ctx.strokeText(text, x, y);
+  ctx.fillText(text, x, y);
+}
+
 export function drawCover(ctx: CanvasRenderingContext2D, slug: ProjectSlug, title: string, w: number, h: number) {
   drawArt(ctx, slug, w, h);
-  const { text, ground } = coverTone(slug);
   const family = displayFamily();
   const band = h * 0.2;
-  ctx.fillStyle = ground;
+  ctx.fillStyle = coverColour(slug);
   ctx.fillRect(0, h - band, w, band);
-  ctx.fillStyle = text;
+  ctx.fillStyle = INK;
   ctx.textBaseline = "alphabetic";
-  fitText(ctx, title, w * 0.86, w * 0.2, (px) => `500 ${px}px ${family}`);
-  ctx.fillText(title, w * 0.065, h - band * 0.34);
+  const size = fitText(ctx, title, w * 0.86, w * 0.2, (px) => `700 ${px}px ${family}`);
+  sturdyText(ctx, title, w * 0.065, h - band * 0.34, size);
   // Hinge shadow, so it reads as a bound cover.
   const hinge = ctx.createLinearGradient(0, 0, w * 0.075, 0);
   hinge.addColorStop(0, "rgba(0,0,0,.28)");
@@ -237,15 +245,14 @@ export function drawCover(ctx: CanvasRenderingContext2D, slug: ProjectSlug, titl
 }
 
 export function drawSpine(ctx: CanvasRenderingContext2D, slug: ProjectSlug, title: string, w: number, h: number) {
-  const { text, ground } = coverTone(slug);
-  ctx.fillStyle = ground;
+  ctx.fillStyle = coverColour(slug);
   ctx.fillRect(0, 0, w, h);
-  ctx.fillStyle = text;
+  ctx.fillStyle = INK;
   ctx.translate(w / 2, h * 0.08);
   ctx.rotate(Math.PI / 2);
   ctx.textBaseline = "middle";
-  ctx.font = `500 ${w * 0.5}px ${displayFamily()}`;
-  ctx.fillText(title, 0, 0);
+  ctx.font = `700 ${w * 0.5}px ${displayFamily()}`;
+  sturdyText(ctx, title, 0, 0, w * 0.5);
 }
 
 export function drawInside(ctx: CanvasRenderingContext2D, title: string, subtitle: string, w: number, h: number) {
@@ -258,10 +265,10 @@ export function drawInside(ctx: CanvasRenderingContext2D, title: string, subtitl
   ctx.fillStyle = gutter;
   ctx.fillRect(0, 0, w * 0.16, h);
   ctx.fillStyle = INK;
-  fitText(ctx, title, w * 0.76, w * 0.19, (px) => `500 ${px}px ${family}`);
-  ctx.fillText(title, w * 0.13, h * 0.47);
-  fitText(ctx, subtitle, w * 0.76, w * 0.058, (px) => `italic 450 ${px}px ${family}`);
-  ctx.fillText(subtitle, w * 0.13, h * 0.53);
+  const size = fitText(ctx, title, w * 0.76, w * 0.19, (px) => `700 ${px}px ${family}`);
+  sturdyText(ctx, title, w * 0.13, h * 0.47, size);
+  const small = fitText(ctx, subtitle, w * 0.76, w * 0.058, (px) => `italic 600 ${px}px ${family}`);
+  sturdyText(ctx, subtitle, w * 0.13, h * 0.53, small);
   ctx.font = `italic 560 ${w * 0.07}px ${family}`;
   ctx.fillText("UF", w * 0.13, h * 0.93);
 }

@@ -6,6 +6,7 @@ export function PlaygroundVisual({ project }: { project: PlaygroundProject }) {
     return <Image src="/images/muse-studio.webp" width={1440} height={900} alt="" className="visual-shot" />;
   }
   if (project.visual === "brew") return <Cup />;
+  if (project.visual === "ather") return <Strings />;
   return <Blot />;
 }
 
@@ -23,6 +24,21 @@ function Cup() {
         <path d="M152 98c-20-26 18-38 0-72" />
         <path d="M182 104c-18-22 16-32 0-60" />
       </g>
+    </svg>
+  );
+}
+
+/** One string per note, C to B. A fingertip has just let go of one. */
+function Strings() {
+  return (
+    <svg viewBox="0 0 320 320" className="visual-strings" aria-hidden="true" fill="none" stroke="currentColor">
+      {[0, 1, 2, 4, 5, 6].map((i) => (
+        <path key={i} d={`M${52 + i * 36} 0V320`} strokeWidth={3.4 - i * 0.35} />
+      ))}
+      {[62, 40, 20, -20, -40].map((bend) => (
+        <path key={bend} d={`M160 0Q${160 + bend} 150 160 320`} strokeWidth={bend === 62 ? 3 : 1} />
+      ))}
+      <circle cx="205" cy="154" r="17" fill="currentColor" stroke="none" />
     </svg>
   );
 }

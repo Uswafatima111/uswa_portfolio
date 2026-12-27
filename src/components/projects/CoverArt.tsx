@@ -23,7 +23,7 @@ export function CoverArt({ slug, title, width, height, className }: Props) {
       if (title) drawCover(ctx, slug, title, width, height);
       else drawArt(ctx, slug, width, height);
     };
-    if (title) document.fonts.load(`500 100px ${displayFamily()}`, title).then(draw, draw);
+    if (title) document.fonts.load(`700 100px ${displayFamily()}`, title).then(draw, draw);
     else draw();
     return () => {
       live = false;

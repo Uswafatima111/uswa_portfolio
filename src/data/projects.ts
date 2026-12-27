@@ -139,6 +139,7 @@ export const projects: Project[] = [
       "Vessel attribution currently runs on synthetic ship-tracking data, as the repository states.",
     ],
     repository: "https://github.com/Nezza983/maris",
+    demo: "https://maris-rho.vercel.app",
   },
   {
     slug: "amma",
@@ -188,6 +189,7 @@ export const projects: Project[] = [
     outcomes: [
       "32 security-rule tests passing in the Firestore emulator, as recorded in the project's audit notes.",
       "Backend workflows in place for records, appointments, reminders, emergencies and referrals.",
+      "Presented in a co-authored paper in the International Journal of Engineering, Science, Technology and Management, 2026.",
       "AMMA is still in development. Its rules and content have not been clinically validated.",
     ],
     repository: "https://github.com/Uswafatima111/amma",

@@ -149,6 +149,11 @@ export function SelectedWorks() {
         <div className="works-caption" aria-live="polite">
           <h3 key={project.slug}>{project.title}</h3>
           <p>{project.summary}</p>
+          {project.demo && (
+            <a className="textlink" href={project.demo} target="_blank" rel="noreferrer">
+              Live demo<span className="sr-only"> of {project.title}</span>
+            </a>
+          )}
         </div>
         <div className="works-controls">
           <button type="button" onClick={() => step(-1)} aria-label="Previous project" className="arrow">

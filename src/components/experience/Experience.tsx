@@ -7,7 +7,7 @@ export function Experience() {
   return (
     <section id="experience" className="experience" aria-labelledby="experience-title">
       <h2 id="experience-title" data-reveal>
-        Experience <em>&amp;</em> achievements
+        Experience <em>&amp;</em> research
       </h2>
       <div className="record">
         {groups.map(({ kind, entries }) => (

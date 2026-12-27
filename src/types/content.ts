@@ -63,7 +63,9 @@ export interface PlaygroundProject {
   stack: string[];
   /** Shown as a stamp when the work is not finished. */
   status?: string;
-  visual: "muse" | "brew" | "ink";
+  /** The one place colour is allowed: a light pigment that black type reads well on. */
+  colour: string;
+  visual: "muse" | "brew" | "ink" | "ather";
   repository: string;
   demo?: string;
 }
@@ -90,11 +92,8 @@ export interface Skill {
 export type ExperienceKind =
   | "Professional experience"
   | "Education"
-  | "Leadership"
   | "Research"
-  | "Publications"
-  | "Awards"
-  | "Certifications";
+  | "Publications";
 
 export interface ExperienceEntry {
   kind: ExperienceKind;
