@@ -7,6 +7,8 @@
   --color-coal: #1d1b19;
   --color-ash: #5f5a53;
   --color-silver: #b9b4ab;
+  /* The one colour on the site: the line around project cards and books. */
+  --color-neon: #2f7dff;
   --font-display: var(--font-bodoni), "Bodoni 72", Didot, serif;
   --font-sans: var(--font-instrument), "Helvetica Neue", Arial, sans-serif;
   --ease-ink: cubic-bezier(0.2, 0.75, 0.15, 1);
@@ -228,8 +230,8 @@
   .block[data-held] .block-float, .block:focus-within .block-float { animation-play-state: paused; }
   .block-body { position: relative; height: 100%; transform-style: preserve-3d; transform: rotateX(var(--rx, 5deg)) rotateY(calc(var(--lean) + var(--ry, 0deg))); transition: transform 0.9s var(--ease-ink); }
   .block[data-turned] .block-body { transform: rotateX(var(--rx, 0deg)) rotateY(calc(180deg + var(--ry, 0deg))); }
-  .face, .side { position: absolute; border: 2px solid var(--colour); }
-  .face { inset: 0; backface-visibility: hidden; background: var(--color-paper); box-shadow: 0 0 1.6rem -0.2rem var(--colour), inset 0 0 0.9rem -0.35rem var(--colour); }
+  .face, .side { position: absolute; border: 2px solid var(--color-neon); }
+  .face { inset: 0; backface-visibility: hidden; background: var(--color-paper); box-shadow: 0 0 1.1rem -0.25rem var(--color-neon); }
   .face-front { transform: translateZ(calc(var(--depth) / 2)); }
   .face-back { transform: rotateY(180deg) translateZ(calc(var(--depth) / 2)); display: flex; flex-direction: column; gap: 0.75rem; padding: 1.5rem; line-height: 1.5; background: var(--color-ink); color: var(--color-paper); font-size: 0.9688rem; font-weight: 500; }
   .block[data-tone="ink"] .face-front { background: var(--color-ink); color: var(--color-paper); }

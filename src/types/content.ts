@@ -65,8 +65,6 @@ export interface PlaygroundProject {
   stack: string[];
   /** Shown as a stamp when the work is not finished. */
   status?: string;
-  /** Neon line around the card, the one place colour is allowed. */
-  colour: string;
   visual: "muse" | "brew" | "ink" | "ather";
   repository: string;
   demo?: string;

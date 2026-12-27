@@ -190,29 +190,23 @@ function amma(ctx: CanvasRenderingContext2D, w: number, h: number) {
   ctx.fill();
 }
 
-const ART: Record<ProjectSlug, { draw: typeof pulmolens; text: string; ground: string; neon: string }> = {
-  pulmolens: { draw: pulmolens, text: PAPER, ground: INK, neon: "#ffb300" },
-  maris: { draw: maris, text: INK, ground: PAPER, neon: "#00c8a0" },
-  amma: { draw: amma, text: INK, ground: SILVER, neon: "#ff4d6d" },
+const ART: Record<ProjectSlug, { draw: typeof pulmolens; text: string; ground: string }> = {
+  pulmolens: { draw: pulmolens, text: PAPER, ground: INK },
+  maris: { draw: maris, text: INK, ground: PAPER },
+  amma: { draw: amma, text: INK, ground: SILVER },
 };
 
 export const coverTone = (slug: ProjectSlug) => ART[slug];
 
-/** A lit tube just inside the edge: a wide glow, the colour, then a pale core. */
-function neonLine(ctx: CanvasRenderingContext2D, colour: string, w: number, h: number, inset: number, width: number) {
+/** The same line that runs around the Playground cards, just inside the edge. */
+function neonLine(ctx: CanvasRenderingContext2D, w: number, h: number, width: number) {
+  const neon = getComputedStyle(document.documentElement).getPropertyValue("--color-neon").trim();
   ctx.save();
-  ctx.strokeStyle = colour;
-  ctx.shadowColor = colour;
+  ctx.strokeStyle = neon;
+  ctx.shadowColor = neon;
+  ctx.shadowBlur = width * 2;
   ctx.lineWidth = width;
-  for (const blur of [width * 5, width * 2]) {
-    ctx.shadowBlur = blur;
-    ctx.strokeRect(inset, inset, w - inset * 2, h - inset * 2);
-  }
-  ctx.shadowBlur = 0;
-  ctx.globalAlpha = 0.55;
-  ctx.strokeStyle = "#fff";
-  ctx.lineWidth = width * 0.3;
-  ctx.strokeRect(inset, inset, w - inset * 2, h - inset * 2);
+  ctx.strokeRect(width / 2, width / 2, w - width, h - width);
   ctx.restore();
 }
 
@@ -244,7 +238,7 @@ function sturdyText(ctx: CanvasRenderingContext2D, text: string, x: number, y: n
 
 export function drawCover(ctx: CanvasRenderingContext2D, slug: ProjectSlug, title: string, w: number, h: number) {
   drawArt(ctx, slug, w, h);
-  const { text, ground, neon } = coverTone(slug);
+  const { text, ground } = coverTone(slug);
   const family = displayFamily();
   const band = h * 0.2;
   ctx.fillStyle = ground;
@@ -261,14 +255,14 @@ export function drawCover(ctx: CanvasRenderingContext2D, slug: ProjectSlug, titl
   hinge.addColorStop(1, "rgba(0,0,0,0)");
   ctx.fillStyle = hinge;
   ctx.fillRect(0, 0, w * 0.075, h);
-  neonLine(ctx, neon, w, h, w * 0.018, w * 0.014);
+  neonLine(ctx, w, h, w * 0.012);
 }
 
 export function drawSpine(ctx: CanvasRenderingContext2D, slug: ProjectSlug, title: string, w: number, h: number) {
-  const { text, ground, neon } = coverTone(slug);
+  const { text, ground } = coverTone(slug);
   ctx.fillStyle = ground;
   ctx.fillRect(0, 0, w, h);
-  neonLine(ctx, neon, w, h, w * 0.07, w * 0.06);
+  neonLine(ctx, w, h, w * 0.075);
   ctx.fillStyle = text;
   ctx.translate(w / 2, h * 0.08);
   ctx.rotate(Math.PI / 2);
