@@ -7,7 +7,7 @@ An immersive, strictly monochrome portfolio in black ink on ivory. Black ink fol
 ## What is inside
 
 - **Ink prelude.** A water droplet becomes a black liquid orb, UF rises through it, and the ink takes the screen and drains to reveal the site. It lasts about two seconds, can be skipped, and plays once per session.
-- **Puzzle name.** USWA FATIMA arrives as scattered jigsaw pieces that turn and lock together.
+- **Name in dots.** Tens of thousands of tiny dots gather into USWA FATIMA, part around the pointer and drift back.
 - **Living silhouette.** The portrait flows in as ink, swells into a 3D figure and keeps swaying gently.
 - **Living ink.** A real-time GPU fluid simulation driven by mouse or touch.
 - **Text inversion.** The ink is the mask, so inversion follows its exact edge.

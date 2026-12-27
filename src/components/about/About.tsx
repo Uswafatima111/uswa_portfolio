@@ -30,7 +30,7 @@ export function About() {
           </div>
         </div>
         <p className="about-now" data-reveal>
-          Based in Bengaluru, studying Computer Science at AITM under Visvesvaraya Technological University, class of 2027.
+          Studying Computer Science at AITM under Visvesvaraya Technological University, class of 2027.
         </p>
       </div>
     </section>

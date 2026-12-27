@@ -13,7 +13,12 @@ export interface Program {
   u: Record<string, WebGLUniformLocation | null>;
 }
 
-export function createProgram(gl: WebGL2RenderingContext, frag: string, vert = FULLSCREEN_VERT): Program {
+export function createProgram(
+  gl: WebGL2RenderingContext,
+  frag: string,
+  vert = FULLSCREEN_VERT,
+  feedback?: string[],
+): Program {
   const handle = gl.createProgram()!;
   const shaders = [
     [gl.VERTEX_SHADER, vert],
@@ -27,6 +32,7 @@ export function createProgram(gl: WebGL2RenderingContext, frag: string, vert = F
     return shader;
   });
   gl.bindAttribLocation(handle, 0, "aPos");
+  if (feedback) gl.transformFeedbackVaryings(handle, feedback, gl.INTERLEAVED_ATTRIBS);
   gl.linkProgram(handle);
   if (!gl.getProgramParameter(handle, gl.LINK_STATUS)) {
     const log = compiled.map((s) => gl.getShaderInfoLog(s)).join("\n");
